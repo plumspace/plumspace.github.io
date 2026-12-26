@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="referrer" content="no-referrer">
+<title>ezdxf · 배열을 몇 번 늘려야 할까? · Plum</title>
+<meta name="description" content="수역 경계선을 DXF로 바꾸면서 배열을 5,667번 늘렸습니다. 고리 하나를 모아서 넣으니 193번이면 충분했습니다.">
+<link rel="canonical" href="https://plumspace.github.io/ko/notes/ezdxf-batches/">
+<link rel="alternate" hreflang="en" href="https://plumspace.github.io/notes/ezdxf-batches/">
+<link rel="alternate" hreflang="ko" href="https://plumspace.github.io/ko/notes/ezdxf-batches/">
+<link rel="alternate" hreflang="x-default" href="https://plumspace.github.io/notes/ezdxf-batches/">
+<link rel="alternate" type="application/atom+xml" title="Plum" href="../../../ko/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ezdxf · 배열을 몇 번 늘려야 할까? · Plum">
+<meta property="og:description" content="수역 경계선을 DXF로 바꾸면서 배열을 5,667번 늘렸습니다. 고리 하나를 모아서 넣으니 193번이면 충분했습니다.">
+<meta property="og:url" content="https://plumspace.github.io/ko/notes/ezdxf-batches/">
+<meta property="og:image" content="https://plumspace.github.io/assets/cover-ko.png">
+<meta property="og:image:alt" content="ezdxf 실험에 쓰인 폴리선 59개의 지도">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/plum.svg">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script defer src="../../../assets/metrics.js"></script><script defer src="../../../assets/chart.js"></script><script defer src="../../../assets/study.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="shell"><a class="brand" href="../../../ko/index.html"><img src="../../../assets/plum.svg" alt="" width="32" height="36">Plum</a>
+<nav aria-label="주 메뉴"><a aria-current="page" href="../../../ko/index.html#notes">연구 기록</a><a href="../../../ko/index.html#tools">도구</a><a href="../../../ko/compare/index.html">성능 비교</a></nav>
+<div class="switch"><a class="lang" lang="en" href="../../../notes/ezdxf-batches/index.html" hreflang="en">English</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></header>
+<main id="main" class="shell">
+<article class="study">
+<div class="crumbs"><a href="../../../ko/index.html#notes">← 연구 기록</a><time datetime="2026-12-24">2026-12-24</time></div>
+<div class="paper-head">
+<p class="eyebrow"><a href="https://github.com/mozman/ezdxf/pull/1552">ezdxf #1552</a><span>/</span>병합 <small>(2026-12-26)</small></p>
+<h1>배열을 몇 번 늘려야 할까?</h1><p class="deck">수역 경계선을 DXF로 바꾸면서 배열을 5,667번 늘렸습니다. 고리 하나를 모아서 넣으니 193번이면 충분했습니다.</p>
+</div>
+<div class="columns">
+<section class="prose" aria-label="실험 내용">
+<h2>바꾼 부분</h2><p>안테나 설계 도구에서 다각형을 내보낼 때 쓰는 GeoProxy를 ezdxf의 수역 자료로 시험했습니다. 가장 긴 고리에만 꼭짓점이 4,603개입니다. 점을 넣을 때마다 기존 행을 다시 복사하던 곳에서 점당 숫자 다섯 개를 임시 버퍼에 쌓고 고리마다 한 번만 배열에 추가했습니다. 반복자로 처리할 때는 작성 중인 선을 읽을 수 있게 기존 동작을 유지했습니다.</p>
+<h2>효과가 작아지는 조건</h2><p>버퍼에는 공간이 듭니다. 변환 중 추적된 최대 할당량은 5,041바이트 늘었고 점 하나에는 3.5% 더 걸렸습니다. 도면 생성과 출력까지 포함한 단축률은 34.6%였습니다. 외부 설계 앱의 실행 시간은 측정하지 않았습니다.</p>
+<h2>측정 방법</h2><p>두 프로세스에서 파이썬 구현을 예열한 뒤 순서를 번갈아 12쌍씩 두 번 측정했습니다. 메모리 사용량은 따로 쟀습니다.</p>
+<p class="micro">Windows x64 · CPython 3.11.9 · NumPy 2.4.6</p>
+<ul class="references">
+<li><a href="https://github.com/mozman/ezdxf/pull/1552">코드 변경 #1552 ↗</a></li>
+<li><a href="https://github.com/plumspace/ezdxf/tree/7fd76a04876e1240c15a9ff860216600dbe40d9f/benchmarks/lwpolyline-points">원자료와 재현 방법 ↗</a></li>
+<li><a href="https://github.com/mozman/ezdxf/blob/fa28efeb36133aadf3026b1ad9dade1741269eb9/integration_tests/mapbox-test-data/water-huge.json">수역 입력 자료 ↗</a></li>
+<li><a download href="../../../data/1552.csv">전체 측정값 · CSV ↓</a></li>
+</ul>
+</section>
+<section class="report" aria-label="측정 결과">
+<label for="case">입력 조건 <span>(8)</span></label>
+<select id="case"><option value="geo">수역 경계 · 고리 193개</option><option value="write">수역 · 도면 생성부터 출력까지</option><option value="one">점 1개</option><option value="four">점 4개</option><option value="array">배열 · 점 2,048개</option><option value="long">튜플 · 점 16,384개</option><option value="generator">반복자 · 점 1,024개</option><option value="append">4회 개별 호출</option></select>
+<noscript><p>31.16 → 9.94 ms. <a href="../../../data/1552.csv">CSV ↓</a></p></noscript>
+
+<div id="results" hidden>
+<div class="metrics" aria-live="polite" aria-atomic="true">
+<p id="headline"></p><strong id="delta"></strong><span id="medians"></span></div>
+<figure><div id="plot"></div><figcaption id="plot-info"></figcaption></figure>
+<p id="pair-note"></p>
+<div class="scroll-table" tabindex="0" aria-label="측정 요약" role="region">
+<table>
+<caption>시간 단위 <span id="unit"></span></caption>
+<thead><tr><th scope="col">버전</th><th scope="col">n</th><th scope="col">중앙값</th><th scope="col">MAD</th>
+<th scope="col">최소</th><th scope="col">최대</th></tr></thead>
+<tbody><tr><th scope="row">변경 전</th><td id="base-n"></td><td id="base-med"></td><td id="base-mad"></td><td id="base-min"></td><td id="base-max"></td></tr><tr><th scope="row">변경 후</th><td id="patch-n"></td><td id="patch-med"></td><td id="patch-mad"></td><td id="patch-min"></td><td id="patch-max"></td></tr></tbody></table>
+</div>
+<p class="micro">MAD는 각 값이 중앙값에서 얼마나 떨어졌는지 나타내는 거리의 중앙값입니다. 작은 차이는 측정 오차일 수 있습니다.</p>
+<div class="exports no-print">
+<button id="copy-md" type="button">마크다운 복사</button>
+<button id="save-svg" type="button">그래프 저장 ↓</button>
+<button id="save-csv" type="button">CSV 저장 ↓</button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual-copy" readonly hidden aria-label="마크다운 복사"></textarea>
+</div>
+<template id="raw">workload,pair,base_ms,patch_ms
+geo,1,31.21085,9.88685
+geo,2,31.11395,10.5331
+geo,3,29.5534,8.96135
+geo,4,29.53435,9.47895
+geo,5,32.1416,11.10845
+geo,6,31.9996,9.3926
+geo,7,32.70735,10.29415
+geo,8,29.4876,10.6739
+geo,9,28.0155,9.1311
+geo,10,28.8662,9.1127
+geo,11,30.2337,9.30895
+geo,12,28.5788,9.9885
+geo,13,27.77275,9.131
+geo,14,31.2709,10.26915
+geo,15,44.9642,10.4297
+geo,16,37.8312,13.17795
+geo,17,41.87835,11.88315
+geo,18,35.91985,11.4478
+geo,19,35.1094,11.83755
+geo,20,35.20425,9.57525
+geo,21,28.60645,9.1595
+geo,22,29.8758,10.15835
+geo,23,31.34725,9.20175
+geo,24,28.19185,8.61275
+write,1,72.9723,40.6765
+write,2,57.5685,39.0699
+write,3,57.3631,36.2713
+write,4,59.8406,35.4864
+write,5,54.8003,40.0703
+write,6,59.298,39.2901
+write,7,60.4529,38.1889
+write,8,58.9724,39.699
+write,9,64.8162,40.9493
+write,10,64.8929,42.131
+write,11,57.5078,37.0479
+write,12,62.3421,37.5943
+write,13,77.1363,49.5384
+write,14,66.4293,40.3102
+write,15,60.9526,44.4116
+write,16,63.8221,40.4144
+write,17,56.5546,41.2335
+write,18,58.9159,37.3623
+write,19,68.0762,39.6431
+write,20,63.8652,35.9135
+write,21,56.1957,38.945
+write,22,57.2669,42.3451
+write,23,63.4029,38.3167
+write,24,93.3675,48.1782
+one,1,0.008614,0.0080269
+one,2,0.0071555,0.0068135
+one,3,0.007345600000000001,0.0068249
+one,4,0.0077873000000000005,0.0077379
+one,5,0.0068287,0.008583799999999999
+one,6,0.0066648,0.0105995
+one,7,0.0099731,0.009136
+one,8,0.0072306,0.0078318
+one,9,0.0075658999999999995,0.008334600000000001
+one,10,0.007191100000000001,0.0074031999999999995
+one,11,0.0085913,0.0075905
+one,12,0.0078427,0.008311
+one,13,0.0073201,0.0089433
+one,14,0.0080813,0.0090322
+one,15,0.008240200000000001,0.0082864
+one,16,0.008581700000000001,0.0076248999999999996
+one,17,0.0074781000000000005,0.0080921
+one,18,0.0074,0.0080375
+one,19,0.008085199999999999,0.007476
+one,20,0.008061,0.008349
+one,21,0.009766799999999999,0.0078874
+one,22,0.007731,0.0080843
+one,23,0.007723,0.0079961
+one,24,0.0080235,0.0080194
+four,1,0.016225200000000002,0.0125484
+four,2,0.016393599999999998,0.0119734
+four,3,0.0180522,0.012171
+four,4,0.0189292,0.0103824
+four,5,0.023617,0.012167200000000001
+four,6,0.022950400000000003,0.0122416
+four,7,0.0220828,0.0136062
+four,8,0.0178906,0.013891
+four,9,0.017152599999999997,0.011567200000000001
+four,10,0.018642,0.012116799999999999
+four,11,0.020825,0.015247799999999999
+four,12,0.0175358,0.012611
+four,13,0.01767,0.012678799999999999
+four,14,0.0229052,0.01496
+four,15,0.020966,0.013824600000000001
+four,16,0.0203138,0.012742
+four,17,0.019539400000000002,0.0143208
+four,18,0.0208466,0.0112924
+four,19,0.0209552,0.011525200000000001
+four,20,0.0248454,0.0131716
+four,21,0.018115,0.01429
+four,22,0.019391400000000003,0.016859799999999998
+four,23,0.02459,0.013100200000000001
+four,24,0.021573400000000003,0.0184708
+array,1,9.80532,3.7786
+array,2,9.63928,3.27462
+array,3,9.55044,3.4263
+array,4,9.1833,3.3277
+array,5,9.12196,3.52138
+array,6,10.3245,3.5367
+array,7,10.3597,3.8539
+array,8,9.2531,3.37684
+array,9,12.56172,5.5634
+array,10,9.50732,3.54072
+array,11,9.15736,3.33126
+array,12,9.84358,3.4878
+array,13,12.11932,4.5449
+array,14,12.54086,4.52492
+array,15,11.96038,3.86444
+array,16,12.1223,4.2868
+array,17,11.63724,4.65136
+array,18,12.18152,3.97702
+array,19,11.85966,4.56962
+array,20,12.05832,3.8544
+array,21,11.35766,4.38494
+array,22,11.87054,4.72278
+array,23,11.71618,4.83742
+array,24,11.02806,3.62168
+long,1,160.3407,20.6169
+long,2,166.4181,20.1789
+long,3,164.6245,18.1392
+long,4,161.2239,18.855
+long,5,164.7188,19.2115
+long,6,172.6602,19.3613
+long,7,175.6981,20.9974
+long,8,211.5359,27.3898
+long,9,188.6487,20.0594
+long,10,175.6965,21.2076
+long,11,161.1811,19.2029
+long,12,165.5772,19.1389
+long,13,208.3003,25.2457
+long,14,201.4347,25.6105
+long,15,193.6395,24.6159
+long,16,328.6675,38.373
+long,17,276.1669,26.9277
+long,18,229.8642,42.7765
+long,19,208.3502,28.8534
+long,20,211.4945,30.4145
+long,21,255.4835,37.7407
+long,22,209.5128,23.6961
+long,23,190.4593,22.7072
+long,24,196.4558,24.7638
+generator,1,4.14668,4.4875
+generator,2,4.6234,4.12717
+generator,3,4.37015,3.98929
+generator,4,3.84512,3.81998
+generator,5,4.08338,5.07126
+generator,6,4.01666,4.03184
+generator,7,4.24518,4.08771
+generator,8,4.11822,3.96046
+generator,9,3.892,4.01399
+generator,10,4.47853,4.18427
+generator,11,4.56884,4.33002
+generator,12,4.27838,4.63064
+generator,13,4.42747,4.5095
+generator,14,4.63379,4.53624
+generator,15,4.71131,5.70414
+generator,16,4.83577,4.83631
+generator,17,4.50424,5.57733
+generator,18,4.43978,4.82261
+generator,19,5.04026,4.5631
+generator,20,4.56777,5.8748
+generator,21,6.04715,6.5361
+generator,22,5.59434,5.1588
+generator,23,5.62093,5.35184
+generator,24,5.16762,5.1513
+append,1,0.020605,0.020693
+append,2,0.016077,0.01728
+append,3,0.022018,0.017685
+append,4,0.015243,0.018874
+append,5,0.019532,0.036523
+append,6,0.024142,0.020114
+append,7,0.014933,0.017966
+append,8,0.016205,0.018371
+append,9,0.029158,0.016978
+append,10,0.016698,0.022822
+append,11,0.023636,0.025841
+append,12,0.015637,0.017585
+append,13,0.021212,0.031071
+append,14,0.025942,0.02096
+append,15,0.025626,0.015141
+append,16,0.026359,0.029537
+append,17,0.0246,0.026246
+append,18,0.02061,0.025894
+append,19,0.021603,0.019839
+append,20,0.018341,0.023554
+append,21,0.039094,0.024866
+append,22,0.037371,0.023644
+append,23,0.020188,0.02836
+append,24,0.023304,0.018867
+</template>
+</section>
+</div>
+<div class="read-next"><p>다음 연구 · Turf</p>
+<a href="../../../ko/notes/turf-neighbors/index.html">같은 정류장을 몇 번이나 대기열에 넣을까? <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></article></main>
+<footer class="shell"><div><strong>Plum</strong> Plum의 오픈소스 연구 기록</div>
+<div><a href="../../../ko/feed.xml">Atom</a><a href="https://github.com/plumspace/plumspace.github.io">소스 코드</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></footer>
+</body>
+</html>

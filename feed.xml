@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+<title>Plum · Open-source field notes</title>
+<id>https://plumspace.github.io/</id><updated>2026-12-26T00:00:00+09:00</updated>
+<link href="https://plumspace.github.io/"/><link rel="self" href="https://plumspace.github.io/feed.xml"/>
+<author><name>Plum</name><uri>https://github.com/plumspace</uri></author>
+<entry><title>ezdxf · Why read the same format 5,650 times?</title><id>https://plumspace.github.io/notes/ezdxf-format/</id>
+<link href="https://plumspace.github.io/notes/ezdxf-format/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>I rebuilt a map from 59 polylines. Every vertex needed coordinates, but only each line needed a format check.</summary></entry>
+<entry><title>ezdxf · How often should an array grow?</title><id>https://plumspace.github.io/notes/ezdxf-batches/</id>
+<link href="https://plumspace.github.io/notes/ezdxf-batches/"/><updated>2026-12-24T00:00:00+09:00</updated>
+<summary>Converting a water boundary to DXF grew an array 5,667 times. Collecting each ring first reduced that to 193.</summary></entry>
+<entry><title>Turf · How many times can a stop join the queue?</title><id>https://plumspace.github.io/notes/turf-neighbors/</id>
+<link href="https://plumspace.github.io/notes/turf-neighbors/"/><updated>2026-12-23T00:00:00+09:00</updated>
+<summary>On a bus route, nearby points share many of the same neighbors. I tested what happens when each point joins the DBSCAN queue only once.</summary></entry>
+<entry><title>Trimesh · Why convert one graph 292 times?</title><id>https://plumspace.github.io/notes/trimesh-sections/</id>
+<link href="https://plumspace.github.io/notes/trimesh-sections/"/><updated>2026-12-22T00:00:00+09:00</updated>
+<summary>Seven cuts through a mechanical assembly produced 292 separate contours. They needed seven graph conversions.</summary></entry>
+<entry><title>Marked · When is a pipe just a separator?</title><id>https://plumspace.github.io/notes/marked-tables/</id>
+<link href="https://plumspace.github.io/notes/marked-tables/"/><updated>2026-12-21T00:00:00+09:00</updated>
+<summary>An emoji reference contains 100 Markdown tables. Most rows need no special handling for escaped pipes.</summary></entry>
+<entry><title>FontTools · What does the second glyph cost?</title><id>https://plumspace.github.io/notes/fonttools-varc/</id>
+<link href="https://plumspace.github.io/notes/fonttools-varc/"/><updated>2026-12-20T00:00:00+09:00</updated>
+<summary>Looking up every width in four Noto CJK test fonts got 10.8–11.1× faster on CPython 3.14. Reading just two glyphs got slower.</summary></entry>
+</feed>

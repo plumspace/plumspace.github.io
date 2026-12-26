@@ -1,0 +1,19 @@
+{
+  "name": "plum-field-notes",
+  "description": "Bilingual field notes and a browser-based benchmark comparison tool",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/metrics.test.mjs",
+    "test:browser": "node tests/browser.mjs --audit",
+    "covers": "node scripts/covers.mjs",
+    "guide": "node scripts/guide.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

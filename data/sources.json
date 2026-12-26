@@ -1,0 +1,38 @@
+[
+  {
+    "date": "2026-12-26",
+    "project": "mozman/ezdxf",
+    "pr": "https://github.com/mozman/ezdxf/pull/1584",
+    "evidence": "https://github.com/plumspace/ezdxf/tree/5f4e37fca088b275d69482efbc4b23c6262e1027/benchmarks/lwpolyline-format"
+  },
+  {
+    "date": "2026-12-24",
+    "project": "mozman/ezdxf",
+    "pr": "https://github.com/mozman/ezdxf/pull/1552",
+    "evidence": "https://github.com/plumspace/ezdxf/tree/7fd76a04876e1240c15a9ff860216600dbe40d9f/benchmarks/lwpolyline-points"
+  },
+  {
+    "date": "2026-12-23",
+    "project": "Turfjs/turf",
+    "pr": "https://github.com/Turfjs/turf/pull/3242",
+    "evidence": "https://github.com/plumspace/turf/tree/c0382c39520dfe041d5210f53535dfc42c9c1d40/benchmarks/dbscan-queue"
+  },
+  {
+    "date": "2026-12-22",
+    "project": "mikedh/trimesh",
+    "pr": "https://github.com/mikedh/trimesh/pull/2780",
+    "evidence": "https://github.com/plumspace/trimesh/tree/54d8eb67dee8dd1328988823d2c358b7b2c69203/benchmarks/traversal-csr"
+  },
+  {
+    "date": "2026-12-21",
+    "project": "markedjs/marked",
+    "pr": "https://github.com/markedjs/marked/pull/4482",
+    "evidence": "https://github.com/plumspace/marked/tree/b71f557f7b07967077308bc2a2043f80cdd5b409/benchmarks/table-splitting"
+  },
+  {
+    "date": "2026-12-20",
+    "project": "fonttools/fonttools",
+    "pr": "https://github.com/fonttools/fonttools/pull/4574",
+    "evidence": "https://github.com/plumspace/fonttools/tree/c8f5ce3056cd73012610aec79f4964a8e2c82392/Benchmarks/varc"
+  }
+]

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="ko">
+<title>Plum · 오픈소스 연구 노트</title>
+<id>https://plumspace.github.io/ko/</id><updated>2026-12-26T00:00:00+09:00</updated>
+<link href="https://plumspace.github.io/ko/"/><link rel="self" href="https://plumspace.github.io/ko/feed.xml"/>
+<author><name>Plum</name><uri>https://github.com/plumspace</uri></author>
+<entry><title>ezdxf · 같은 형식을 5,650번 읽어야 할까?</title><id>https://plumspace.github.io/ko/notes/ezdxf-format/</id>
+<link href="https://plumspace.github.io/ko/notes/ezdxf-format/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>지도에 그려진 선 59개를 다시 만들었습니다. 좌표는 점마다 달랐지만, 좌표를 읽는 규칙은 한 선 안에서 같았습니다.</summary></entry>
+<entry><title>ezdxf · 배열을 몇 번 늘려야 할까?</title><id>https://plumspace.github.io/ko/notes/ezdxf-batches/</id>
+<link href="https://plumspace.github.io/ko/notes/ezdxf-batches/"/><updated>2026-12-24T00:00:00+09:00</updated>
+<summary>수역 경계선을 DXF로 바꾸면서 배열을 5,667번 늘렸습니다. 고리 하나를 모아서 넣으니 193번이면 충분했습니다.</summary></entry>
+<entry><title>Turf · 같은 정류장을 몇 번이나 대기열에 넣을까?</title><id>https://plumspace.github.io/ko/notes/turf-neighbors/</id>
+<link href="https://plumspace.github.io/ko/notes/turf-neighbors/"/><updated>2026-12-23T00:00:00+09:00</updated>
+<summary>버스 노선에서는 가까이 있는 점끼리 이웃이 많이 겹칩니다. DBSCAN 대기열에 각 점을 한 번씩만 넣어 봤습니다.</summary></entry>
+<entry><title>Trimesh · 그래프 하나를 왜 292번 변환할까?</title><id>https://plumspace.github.io/ko/notes/trimesh-sections/</id>
+<link href="https://plumspace.github.io/ko/notes/trimesh-sections/"/><updated>2026-12-22T00:00:00+09:00</updated>
+<summary>기계 조립 모델을 일곱 번 잘라 윤곽선 292개를 얻었습니다. 그래프는 일곱 번만 변환해도 됐습니다.</summary></entry>
+<entry><title>Marked · 세로줄을 언제 바로 나눠도 될까?</title><id>https://plumspace.github.io/ko/notes/marked-tables/</id>
+<link href="https://plumspace.github.io/ko/notes/marked-tables/"/><updated>2026-12-21T00:00:00+09:00</updated>
+<summary>이모지 안내 문서 한 개에 마크다운 표가 100개 들어 있었습니다. 대부분의 행은 이스케이프 처리를 건너뛸 수 있었습니다.</summary></entry>
+<entry><title>FontTools · 두 번째 글자를 읽는 비용은?</title><id>https://plumspace.github.io/ko/notes/fonttools-varc/</id>
+<link href="https://plumspace.github.io/ko/notes/fonttools-varc/"/><updated>2026-12-20T00:00:00+09:00</updated>
+<summary>CPython 3.14에서 Noto CJK 테스트 글꼴 네 종의 전체 글자 폭을 읽는 속도가 10.8~11.1배 빨라졌습니다. 두 글자만 읽으면 더 오래 걸렸습니다.</summary></entry>
+</feed>

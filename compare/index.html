@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="referrer" content="no-referrer">
+<title>Plum Bench · Compare your timings.</title>
+<meta name="description" content="Paste times from two versions. Export a chart or a Markdown table for your pull request. Your data stays in this tab.">
+<link rel="canonical" href="https://plumspace.github.io/compare/">
+<link rel="alternate" hreflang="en" href="https://plumspace.github.io/compare/">
+<link rel="alternate" hreflang="ko" href="https://plumspace.github.io/ko/compare/">
+<link rel="alternate" hreflang="x-default" href="https://plumspace.github.io/compare/">
+<link rel="alternate" type="application/atom+xml" title="Plum" href="../feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Plum Bench · Compare your timings.">
+<meta property="og:description" content="Paste times from two versions. Export a chart or a Markdown table for your pull request. Your data stays in this tab.">
+<meta property="og:url" content="https://plumspace.github.io/compare/">
+<meta property="og:image" content="https://plumspace.github.io/assets/cover-en.png">
+<meta property="og:image:alt" content="A drawing of 59 polylines from the ezdxf experiment">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../assets/plum.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script defer src="../assets/metrics.js"></script><script defer src="../assets/chart.js"></script><script defer src="../assets/bench.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell"><a class="brand" href="../index.html"><img src="../assets/plum.svg" alt="" width="32" height="36">Plum</a>
+<nav aria-label="Main"><a href="../index.html#notes">Research</a><a href="../index.html#tools">Tools</a><a aria-current="page" href="../compare/index.html">Compare</a></nav>
+<div class="switch"><a class="lang" lang="ko" href="../ko/compare/index.html" hreflang="ko">한국어</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></header>
+<main id="main" class="shell">
+<section class="bench">
+<div class="bench-top"><p class="eyebrow">Plum Bench</p>
+<h1>Compare your timings.</h1><p class="deck">Paste times from two versions. Export a chart or a Markdown table for your pull request. Your data stays in this tab.</p>
+<div class="download-links"><a href="../guide.html">Walk through an example <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a>
+<a download href="plum-bench.html">Download for offline use ↓</a></div></div>
+<div class="columns">
+<div class="input-box">
+<div class="top-line">
+<label for="timings">Before, after</label>
+<div class="unit"><label for="scale">Unit</label>
+<select id="scale"><option>ns</option><option>µs</option><option selected>ms</option><option>s</option></select></div></div>
+<textarea id="timings" spellcheck="false" autocomplete="off" aria-describedby="format" placeholder="8.12, 4.27&#10;7.89, 4.62&#10;7.93, 4.45"></textarea>
+<template id="sample">7.81625,4.48005
+8.1613,4.43355
+8.66545,4.95085
+8.59945,4.37795
+7.81935,4.4881
+8.0617,4.4457
+7.92215,4.51735
+7.91655,4.4836
+7.80275,4.6701
+7.9353,4.42255
+8.02465,4.5543
+8.28535,4.4564
+7.84385,5.3606
+7.754,4.3811
+7.79615,4.44855
+7.72825,4.51075
+7.80425,4.4135
+7.7987,4.37135
+8.0428,4.9445
+7.84095,4.38935
+8.0472,4.37645
+8.6625,4.3556
+8.1614,4.42355
+7.98335,4.9933</template>
+<div class="actions">
+<button type="button" id="sample-load">Try real data</button>
+<button type="button" id="upload">Open a file</button>
+<input id="file-chooser" type="file" hidden accept=".txt,.csv,.tsv,.json,text/plain,text/csv,application/json">
+<button type="button" id="reset">Clear</button>
+</div>
+<p class="micro" id="format">One pair per line, separated by a comma, tab or space. Two to 20,000 rows. Also accepts a hyperfine JSON export with two commands in seconds.</p>
+<label class="pair-check"><input type="checkbox" id="paired" checked> Each row is a matched pair</label>
+<button id="compare" class="solid" type="button">Compare <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></button>
+<p id="error" role="alert"></p>
+<noscript>Enable JavaScript for local analysis.</noscript>
+</div>
+<section class="report" aria-label="Comparison" id="output" tabindex="-1">
+<div id="waiting">
+<svg viewBox="0 0 370 118" width="370" height="118" aria-hidden="true">
+<defs><pattern id="dots" patternUnits="userSpaceOnUse" width="13" height="13"><circle cx="6.5" cy="6.5" r="1.25" fill="#b8b0c6"/></pattern></defs>
+<path d="M0 0H370V118H0Z" fill="url(#dots)"/>
+<path d="M240 4V48M110 69V113" stroke="#5829b1" stroke-width="2"/>
+<g fill="#25212d"><circle r="4" cx="198" cy="25"/><circle r="4" cx="225" cy="25"/><circle r="4" cx="240" cy="25"/><circle r="4" cx="255" cy="25"/><circle r="4" cx="282" cy="25"/></g>
+<g fill="#5829b1"><circle r="4" cx="80" cy="90"/><circle r="4" cx="98" cy="90"/><circle r="4" cx="110" cy="90"/><circle r="4" cx="126" cy="90"/><circle r="4" cx="150" cy="90"/></g>
+</svg>
+<h2>No timings yet</h2>
+<p>Try the 24 pairs from the map experiment to see where your own results will appear.</p>
+<button type="button" id="sample-run">Compare the map data <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></button>
+</div>
+<p class="micro" id="origin" hidden></p>
+
+<div id="results" hidden>
+<div class="metrics" aria-live="polite" aria-atomic="true">
+<p id="headline"></p><strong id="delta"></strong><span id="medians"></span></div>
+<figure><div id="plot"></div><figcaption id="plot-info"></figcaption></figure>
+<p id="pair-note"></p>
+<div class="scroll-table" tabindex="0" aria-label="Timing summary" role="region">
+<table>
+<caption>Durations in <span id="unit"></span></caption>
+<thead><tr><th scope="col">Version</th><th scope="col">n</th><th scope="col">Median</th><th scope="col">MAD</th>
+<th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody><tr><th scope="row">Before</th><td id="base-n"></td><td id="base-med"></td><td id="base-mad"></td><td id="base-min"></td><td id="base-max"></td></tr><tr><th scope="row">After</th><td id="patch-n"></td><td id="patch-med"></td><td id="patch-mad"></td><td id="patch-min"></td><td id="patch-max"></td></tr></tbody></table>
+</div>
+<p class="micro">MAD measures the median distance from the median. A small difference can fall within normal timing noise.</p>
+<div class="exports no-print">
+<button id="copy-md" type="button">Copy Markdown</button>
+<button id="save-svg" type="button">Save chart ↓</button>
+<button id="save-csv" type="button">Save CSV ↓</button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual-copy" readonly hidden aria-label="Copy Markdown"></textarea>
+</div>
+</section>
+</div>
+<section class="how">
+<h2>Reading the result</h2>
+<div><p>The percentage compares the two medians. A negative value means the second version took less time. A median of individual speedups can give a different answer.</p>
+<p>If you ran each version separately, uncheck the pairing option. Only match samples taken under comparable conditions, for example alternating the order after warm-up. The chart is descriptive and cannot establish significance.</p></div>
+</section>
+</section></main>
+<footer class="shell"><div><strong>Plum</strong> Open-source research by Plum</div>
+<div><a href="../feed.xml">Atom</a><a href="https://github.com/plumspace/plumspace.github.io">Source</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></footer>
+</body>
+</html>

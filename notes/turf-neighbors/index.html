@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="referrer" content="no-referrer">
+<title>Turf · How many times can a stop join the queue? · Plum</title>
+<meta name="description" content="On a bus route, nearby points share many of the same neighbors. I tested what happens when each point joins the DBSCAN queue only once.">
+<link rel="canonical" href="https://plumspace.github.io/notes/turf-neighbors/">
+<link rel="alternate" hreflang="en" href="https://plumspace.github.io/notes/turf-neighbors/">
+<link rel="alternate" hreflang="ko" href="https://plumspace.github.io/ko/notes/turf-neighbors/">
+<link rel="alternate" hreflang="x-default" href="https://plumspace.github.io/notes/turf-neighbors/">
+<link rel="alternate" type="application/atom+xml" title="Plum" href="../../feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Turf · How many times can a stop join the queue? · Plum">
+<meta property="og:description" content="On a bus route, nearby points share many of the same neighbors. I tested what happens when each point joins the DBSCAN queue only once.">
+<meta property="og:url" content="https://plumspace.github.io/notes/turf-neighbors/">
+<meta property="og:image" content="https://plumspace.github.io/assets/cover-en.png">
+<meta property="og:image:alt" content="A drawing of 59 polylines from the ezdxf experiment">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/plum.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/metrics.js"></script><script defer src="../../assets/chart.js"></script><script defer src="../../assets/study.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell"><a class="brand" href="../../index.html"><img src="../../assets/plum.svg" alt="" width="32" height="36">Plum</a>
+<nav aria-label="Main"><a aria-current="page" href="../../index.html#notes">Research</a><a href="../../index.html#tools">Tools</a><a href="../../compare/index.html">Compare</a></nav>
+<div class="switch"><a class="lang" lang="ko" href="../../ko/notes/turf-neighbors/index.html" hreflang="ko">한국어</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></header>
+<main id="main" class="shell">
+<article class="study">
+<div class="crumbs"><a href="../../index.html#notes">← Research notes</a><time datetime="2026-12-23">2026-12-23</time></div>
+<div class="paper-head">
+<p class="eyebrow"><a href="https://github.com/Turfjs/turf/pull/3242">Turf #3242</a><span>/</span>Open <small>(2026-12-26)</small></p>
+<h1>How many times can a stop join the queue?</h1><p class="deck">On a bus route, nearby points share many of the same neighbors. I tested what happens when each point joins the DBSCAN queue only once.</p>
+</div>
+<div class="columns">
+<section class="prose" aria-label="Experiment">
+<h2>The change</h2><p>The original loop appended every neighborhood, even if its members were already waiting. The patch tracks queued points and avoids some distance checks once a cluster has enough neighbors. It still inspects unassigned candidates. I kept the spatial index, distance formula and traversal order. The 1 km test uses 1,142 vertices from a bus route fixture.</p>
+<h2>Where it stops helping</h2><p>With the case order reversed, the 1 km route took 13.35 ms before and 6.31 ms after. For 1,200 isolated points, the two runs took 0.7% and 7.1% longer. A fully connected input can still require quadratic work.</p>
+<h2>How I measured</h2><p>Sixteen fresh process pairs per case order. I kept the two orders separate so changes in V8 warm-up stay visible. Queue measurements and equivalence checks ran outside the timer.</p>
+<p class="micro">Windows x64 · Node 24.24.0</p>
+<ul class="references">
+<li><a href="https://github.com/Turfjs/turf/pull/3242">Pull request #3242 ↗</a></li>
+<li><a href="https://github.com/plumspace/turf/tree/c0382c39520dfe041d5210f53535dfc42c9c1d40/benchmarks/dbscan-queue">Source & reproduction ↗</a></li>
+<li><a href="https://github.com/Turfjs/turf/issues/2492">Clustering report ↗</a></li>
+<li><a download href="../../data/3242.csv">All workloads · CSV ↓</a></li>
+</ul>
+</section>
+<section class="report" aria-label="Measurements">
+<label for="case">Workload <span>(20)</span></label>
+<select id="case"><option value="routes-normal-route1km">Bus route · 1 km</option><option value="routes-normal-firstTiny">Route suite · first call</option><option value="routes-normal-route100m">Bus route · 100 m</option><option value="routes-normal-highThreshold">500 points · threshold 501</option><option value="routes-reverse-firstTiny">Route suite · first call · reversed</option><option value="routes-reverse-highThreshold">500 points · threshold 501 · reversed</option><option value="routes-reverse-route1km">Bus route · 1 km · reversed</option><option value="routes-reverse-route100m">Bus route · 100 m · reversed</option><option value="standard-normal-firstTiny">Stops suite · first call</option><option value="standard-normal-tiny">12 points at 3 stops</option><option value="standard-normal-sparse">1,200 isolated points</option><option value="standard-normal-fixture">Turf sample · 500 points</option><option value="standard-normal-stops">12 stops · 200 points each</option><option value="standard-normal-dense">One stop · 1,600 points</option><option value="standard-reverse-firstTiny">Stops suite · first call · reversed</option><option value="standard-reverse-dense">One stop · 1,600 points · reversed</option><option value="standard-reverse-stops">12 stops · 200 points each · reversed</option><option value="standard-reverse-fixture">Turf sample · 500 points · reversed</option><option value="standard-reverse-sparse">1,200 isolated points · reversed</option><option value="standard-reverse-tiny">12 points at 3 stops · reversed</option></select>
+<noscript><p>11.54 → 5.79 ms. <a href="../../data/3242.csv">CSV ↓</a></p></noscript>
+
+<div id="results" hidden>
+<div class="metrics" aria-live="polite" aria-atomic="true">
+<p id="headline"></p><strong id="delta"></strong><span id="medians"></span></div>
+<figure><div id="plot"></div><figcaption id="plot-info"></figcaption></figure>
+<p id="pair-note"></p>
+<div class="scroll-table" tabindex="0" aria-label="Timing summary" role="region">
+<table>
+<caption>Durations in <span id="unit"></span></caption>
+<thead><tr><th scope="col">Version</th><th scope="col">n</th><th scope="col">Median</th><th scope="col">MAD</th>
+<th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody><tr><th scope="row">Before</th><td id="base-n"></td><td id="base-med"></td><td id="base-mad"></td><td id="base-min"></td><td id="base-max"></td></tr><tr><th scope="row">After</th><td id="patch-n"></td><td id="patch-med"></td><td id="patch-mad"></td><td id="patch-min"></td><td id="patch-max"></td></tr></tbody></table>
+</div>
+<p class="micro">MAD measures the median distance from the median. A small difference can fall within normal timing noise.</p>
+<div class="exports no-print">
+<button id="copy-md" type="button">Copy Markdown</button>
+<button id="save-svg" type="button">Save chart ↓</button>
+<button id="save-csv" type="button">Save CSV ↓</button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual-copy" readonly hidden aria-label="Copy Markdown"></textarea>
+</div>
+<template id="raw">workload,pair,base_ms,patch_ms
+routes-normal-firstTiny,1,0.9832999999999998,0.9196999999999917
+routes-normal-firstTiny,2,1.0518,1.1187999999999931
+routes-normal-firstTiny,3,0.8910000000000053,0.9202000000000083
+routes-normal-firstTiny,4,1.1482999999999919,0.9226000000000028
+routes-normal-firstTiny,5,0.8799999999999955,0.9296999999999969
+routes-normal-firstTiny,6,0.917900000000003,0.9419999999999931
+routes-normal-firstTiny,7,0.8992999999999967,0.9295000000000044
+routes-normal-firstTiny,8,0.9979000000000013,0.9607000000000028
+routes-normal-firstTiny,9,0.926400000000001,0.9351000000000056
+routes-normal-firstTiny,10,0.9672999999999945,0.9159999999999968
+routes-normal-firstTiny,11,1.0256000000000114,0.9868000000000023
+routes-normal-firstTiny,12,0.9437000000000069,1.0039000000000016
+routes-normal-firstTiny,13,1.272599999999997,0.9936000000000007
+routes-normal-firstTiny,14,0.9247999999999905,1.0202999999999918
+routes-normal-firstTiny,15,1.1158000000000072,1.0178999999999974
+routes-normal-firstTiny,16,0.9354000000000013,1.0507999999999953
+routes-normal-route100m,1,7.918399999999991,5.679349999999992
+routes-normal-route100m,2,6.5414499999999975,7.068550000000002
+routes-normal-route100m,3,6.164899999999996,6.072100000000006
+routes-normal-route100m,4,6.149299999999997,5.952949999999994
+routes-normal-route100m,5,6.352950000000007,6.5358500000000035
+routes-normal-route100m,6,6.581100000000006,6.338700000000003
+routes-normal-route100m,7,6.0489999999999995,6.359499999999997
+routes-normal-route100m,8,6.0172000000000025,5.947649999999996
+routes-normal-route100m,9,6.287050000000008,6.368800000000007
+routes-normal-route100m,10,6.385300000000001,5.848399999999991
+routes-normal-route100m,11,6.541150000000002,6.2102
+routes-normal-route100m,12,6.671450000000007,6.354299999999995
+routes-normal-route100m,13,7.212949999999992,6.090850000000003
+routes-normal-route100m,14,6.66194999999999,6.638549999999995
+routes-normal-route100m,15,6.490750000000006,6.403800000000004
+routes-normal-route100m,16,6.602350000000001,6.097850000000008
+routes-normal-route1km,1,14.385549999999995,5.6144999999999925
+routes-normal-route1km,2,11.181200000000004,7.549699999999987
+routes-normal-route1km,3,11.028349999999989,5.760899999999992
+routes-normal-route1km,4,10.977649999999997,5.700950000000006
+routes-normal-route1km,5,11.372649999999993,5.591149999999999
+routes-normal-route1km,6,16.347199999999987,5.680999999999997
+routes-normal-route1km,7,11.588799999999992,5.737349999999992
+routes-normal-route1km,8,12.383449999999996,5.8178999999999945
+routes-normal-route1km,9,11.54509999999999,5.640450000000001
+routes-normal-route1km,10,12.613050000000001,5.755299999999991
+routes-normal-route1km,11,11.505750000000006,6.0214500000000015
+routes-normal-route1km,12,11.542449999999988,5.898849999999996
+routes-normal-route1km,13,13.97215,5.990800000000007
+routes-normal-route1km,14,11.887450000000001,5.8247499999999945
+routes-normal-route1km,15,11.098600000000005,5.935749999999999
+routes-normal-route1km,16,11.494050000000001,6.0504999999999995
+routes-normal-highThreshold,1,32.96010000000001,38.183899999999994
+routes-normal-highThreshold,2,30.5146,35.650000000000006
+routes-normal-highThreshold,3,32.57384999999999,30.51955000000001
+routes-normal-highThreshold,4,30.761599999999987,30.008499999999998
+routes-normal-highThreshold,5,30.162149999999997,31.303200000000004
+routes-normal-highThreshold,6,30.198200000000014,36.04419999999999
+routes-normal-highThreshold,7,31.27680000000001,32.581049999999976
+routes-normal-highThreshold,8,30.885800000000017,31.187749999999994
+routes-normal-highThreshold,9,29.881550000000004,30.959000000000003
+routes-normal-highThreshold,10,33.07024999999999,31.07435000000001
+routes-normal-highThreshold,11,33.95690000000002,31.36009999999999
+routes-normal-highThreshold,12,31.274599999999992,30.350799999999992
+routes-normal-highThreshold,13,33.80759999999998,30.179900000000004
+routes-normal-highThreshold,14,31.808099999999996,33.08564999999999
+routes-normal-highThreshold,15,32.237750000000005,39.4093
+routes-normal-highThreshold,16,30.661699999999996,31.20319999999998
+routes-reverse-firstTiny,1,0.9440000000000026,0.9399000000000086
+routes-reverse-firstTiny,2,0.9528999999999996,0.964100000000002
+routes-reverse-firstTiny,3,0.8775000000000119,0.9684000000000026
+routes-reverse-firstTiny,4,1.0703000000000031,0.9078999999999979
+routes-reverse-firstTiny,5,1.1643000000000114,0.9066000000000116
+routes-reverse-firstTiny,6,1.1218999999999966,1.412700000000001
+routes-reverse-firstTiny,7,1.1367999999999938,1.0267000000000053
+routes-reverse-firstTiny,8,0.8954999999999984,0.9845000000000113
+routes-reverse-firstTiny,9,1.1858000000000004,0.9816000000000003
+routes-reverse-firstTiny,10,1.1787999999999954,1.0556000000000125
+routes-reverse-firstTiny,11,0.9380000000000024,0.9620000000000033
+routes-reverse-firstTiny,12,0.9495000000000005,0.9346999999999923
+routes-reverse-firstTiny,13,1.065400000000011,0.9675000000000011
+routes-reverse-firstTiny,14,0.9650000000000034,0.9369999999999976
+routes-reverse-firstTiny,15,0.897199999999998,0.9950000000000045
+routes-reverse-firstTiny,16,0.9142000000000081,0.9684000000000026
+routes-reverse-highThreshold,1,32.25354999999999,37.633300000000006
+routes-reverse-highThreshold,2,30.401300000000006,29.78869999999999
+routes-reverse-highThreshold,3,33.07245,30.494199999999992
+routes-reverse-highThreshold,4,30.730700000000013,29.293200000000013
+routes-reverse-highThreshold,5,29.36994999999999,29.41495000000002
+routes-reverse-highThreshold,6,29.29015000000001,37.28989999999999
+routes-reverse-highThreshold,7,29.013949999999994,31.280600000000007
+routes-reverse-highThreshold,8,35.22009999999999,29.79764999999999
+routes-reverse-highThreshold,9,29.48384999999999,33.05895000000001
+routes-reverse-highThreshold,10,31.68244999999999,30.058399999999992
+routes-reverse-highThreshold,11,31.78004999999999,29.87985000000002
+routes-reverse-highThreshold,12,29.71480000000001,28.569249999999997
+routes-reverse-highThreshold,13,29.035799999999995,28.97789999999999
+routes-reverse-highThreshold,14,29.430699999999987,30.237099999999998
+routes-reverse-highThreshold,15,29.823199999999986,30.109999999999985
+routes-reverse-highThreshold,16,30.16605,45.436449999999994
+routes-reverse-route1km,1,13.357200000000006,6.430599999999998
+routes-reverse-route1km,2,12.651399999999995,6.3732499999999845
+routes-reverse-route1km,3,15.317900000000009,6.406949999999995
+routes-reverse-route1km,4,12.47475,5.903750000000002
+routes-reverse-route1km,5,12.79495,5.714499999999987
+routes-reverse-route1km,6,13.646450000000016,8.228049999999996
+routes-reverse-route1km,7,13.305450000000008,6.482650000000007
+routes-reverse-route1km,8,13.2834,7.008949999999999
+routes-reverse-route1km,9,13.345850000000013,6.184950000000015
+routes-reverse-route1km,10,14.404300000000006,6.150199999999984
+routes-reverse-route1km,11,13.994050000000016,6.275949999999995
+routes-reverse-route1km,12,13.66289999999998,6.215000000000003
+routes-reverse-route1km,13,12.967250000000007,6.175600000000003
+routes-reverse-route1km,14,13.39085,6.337150000000008
+routes-reverse-route1km,15,13.83005,6.212350000000015
+routes-reverse-route1km,16,13.167100000000005,6.615000000000009
+routes-reverse-route100m,1,7.903750000000002,5.758399999999995
+routes-reverse-route100m,2,8.342500000000001,5.532449999999983
+routes-reverse-route100m,3,8.046850000000006,8.56280000000001
+routes-reverse-route100m,4,7.487050000000011,5.3065
+routes-reverse-route100m,5,7.726500000000016,5.290600000000012
+routes-reverse-route100m,6,7.396800000000013,5.6930499999999995
+routes-reverse-route100m,7,7.42165,6.567000000000007
+routes-reverse-route100m,8,7.375399999999985,5.595249999999993
+routes-reverse-route100m,9,8.099400000000003,5.553300000000007
+routes-reverse-route100m,10,8.255500000000012,5.57650000000001
+routes-reverse-route100m,11,7.6451000000000136,5.4041500000000156
+routes-reverse-route100m,12,8.107249999999993,5.853999999999985
+routes-reverse-route100m,13,7.543549999999982,5.55265
+routes-reverse-route100m,14,7.762750000000011,6.483449999999976
+routes-reverse-route100m,15,7.579400000000021,5.748149999999981
+routes-reverse-route100m,16,7.304000000000002,7.912800000000004
+standard-normal-firstTiny,1,0.9234000000000009,1.012599999999999
+standard-normal-firstTiny,2,0.9425999999999988,1.3753000000000029
+standard-normal-firstTiny,3,0.9136999999999986,1.1004000000000005
+standard-normal-firstTiny,4,0.9191000000000003,1.0760000000000005
+standard-normal-firstTiny,5,1.0854,0.9887000000000015
+standard-normal-firstTiny,6,0.9408999999999992,0.9484999999999957
+standard-normal-firstTiny,7,0.8995999999999995,0.9504000000000019
+standard-normal-firstTiny,8,1.0155999999999992,1.0277999999999992
+standard-normal-firstTiny,9,1.1150999999999982,0.9440000000000026
+standard-normal-firstTiny,10,0.8962000000000003,0.9324999999999974
+standard-normal-firstTiny,11,0.9076000000000022,0.9391999999999996
+standard-normal-firstTiny,12,1.0497999999999976,1.1624000000000052
+standard-normal-firstTiny,13,1.6193000000000026,0.9359999999999999
+standard-normal-firstTiny,14,0.8834000000000017,0.9177000000000035
+standard-normal-firstTiny,15,0.878300000000003,0.9393999999999991
+standard-normal-firstTiny,16,1.0512000000000015,1.0906999999999982
+standard-normal-tiny,1,0.017241374999999993,0.009762625000000007
+standard-normal-tiny,2,0.018003874999999992,0.013815875000000002
+standard-normal-tiny,3,0.017879875000000017,0.010101250000000004
+standard-normal-tiny,4,0.017833249999999995,0.011659250000000015
+standard-normal-tiny,5,0.018600250000000002,0.010116875000000008
+standard-normal-tiny,6,0.010447250000000014,0.010993375000000007
+standard-normal-tiny,7,0.011700250000000008,0.009757125000000002
+standard-normal-tiny,8,0.018506624999999985,0.009878
+standard-normal-tiny,9,0.01833187500000001,0.010740374999999993
+standard-normal-tiny,10,0.017436375,0.010238125
+standard-normal-tiny,11,0.019032750000000008,0.010157749999999997
+standard-normal-tiny,12,0.017316,0.009971875000000009
+standard-normal-tiny,13,0.02044112499999999,0.01080237499999999
+standard-normal-tiny,14,0.017563750000000003,0.009723750000000014
+standard-normal-tiny,15,0.018005499999999994,0.00962724999999999
+standard-normal-tiny,16,0.017680750000000012,0.010629750000000016
+standard-normal-sparse,1,5.190783333333333,4.608533333333331
+standard-normal-sparse,2,4.885566666666667,5.192716666666665
+standard-normal-sparse,3,4.392300000000001,4.36596666666667
+standard-normal-sparse,4,4.377416666666666,4.529800000000002
+standard-normal-sparse,5,4.245383333333332,4.960233333333335
+standard-normal-sparse,6,4.633349999999997,4.5485833333333305
+standard-normal-sparse,7,4.520933333333332,4.509483333333333
+standard-normal-sparse,8,4.5709333333333335,4.308249999999998
+standard-normal-sparse,9,5.118516666666665,4.58035
+standard-normal-sparse,10,4.494049999999997,4.573233333333334
+standard-normal-sparse,11,4.5683333333333325,4.454849999999998
+standard-normal-sparse,12,4.584550000000003,4.509133333333334
+standard-normal-sparse,13,4.495799999999998,4.706383333333332
+standard-normal-sparse,14,4.293499999999999,4.288700000000003
+standard-normal-sparse,15,4.222766666666662,4.92448333333333
+standard-normal-sparse,16,4.298949999999995,4.311916666666666
+standard-normal-fixture,1,2.743690000000001,1.9106200000000002
+standard-normal-fixture,2,2.7507299999999986,2.0387299999999984
+standard-normal-fixture,3,2.51019,1.8497299999999997
+standard-normal-fixture,4,2.6689300000000005,1.9089800000000026
+standard-normal-fixture,5,2.4797799999999994,1.8199399999999997
+standard-normal-fixture,6,2.1033999999999993,1.9285799999999995
+standard-normal-fixture,7,2.240389999999999,1.9049300000000016
+standard-normal-fixture,8,2.673060000000001,1.903800000000001
+standard-normal-fixture,9,2.643699999999998,2.0030400000000013
+standard-normal-fixture,10,2.525649999999999,1.8789199999999995
+standard-normal-fixture,11,2.4996899999999984,1.927000000000001
+standard-normal-fixture,12,2.6607699999999994,1.8485000000000014
+standard-normal-fixture,13,2.5492700000000013,2.0576099999999995
+standard-normal-fixture,14,2.4016899999999994,1.8034500000000009
+standard-normal-fixture,15,2.3015299999999996,2.179989999999998
+standard-normal-fixture,16,2.69213,1.9447599999999994
+standard-normal-stops,1,74.3286,27.207599999999985
+standard-normal-stops,2,74.36199999999997,27.539999999999964
+standard-normal-stops,3,72.46260000000001,27.912199999999984
+standard-normal-stops,4,74.3897,27.333799999999997
+standard-normal-stops,5,75.4862,27.699300000000022
+standard-normal-stops,6,79.10849999999999,26.985499999999973
+standard-normal-stops,7,78.98950000000002,27.78400000000002
+standard-normal-stops,8,75.7953,28.11020000000002
+standard-normal-stops,9,77.35320000000002,28.51169999999999
+standard-normal-stops,10,88.36000000000001,28.235000000000014
+standard-normal-stops,11,76.22929999999997,27.57420000000002
+standard-normal-stops,12,75.98149999999998,27.651200000000017
+standard-normal-stops,13,74.45180000000005,27.398199999999974
+standard-normal-stops,14,71.62290000000002,27.9015
+standard-normal-stops,15,73.88729999999998,32.86469999999997
+standard-normal-stops,16,73.3245,26.64689999999996
+standard-normal-dense,1,384.56560000000013,38.531499999999994
+standard-normal-dense,2,317.6295,39.56239999999997
+standard-normal-dense,3,346.96450000000004,39.52260000000001
+standard-normal-dense,4,329.32590000000005,40.900800000000004
+standard-normal-dense,5,321.21519999999987,36.97889999999995
+standard-normal-dense,6,318.7636,40.07170000000002
+standard-normal-dense,7,313.6068,42.393899999999974
+standard-normal-dense,8,317.88620000000014,38.02569999999997
+standard-normal-dense,9,345.5174999999999,40.693899999999985
+standard-normal-dense,10,330.4915000000001,36.660799999999995
+standard-normal-dense,11,337.21249999999986,40.087699999999984
+standard-normal-dense,12,323.6009999999999,39.00690000000003
+standard-normal-dense,13,362.7442000000001,37.641700000000014
+standard-normal-dense,14,317.25649999999996,37.33969999999999
+standard-normal-dense,15,309.85040000000004,49.534100000000024
+standard-normal-dense,16,316.3441,38.028899999999965
+standard-reverse-firstTiny,1,0.8789999999999978,0.9461000000000013
+standard-reverse-firstTiny,2,0.9510000000000005,0.9636999999999958
+standard-reverse-firstTiny,3,1.131699999999995,0.9395999999999987
+standard-reverse-firstTiny,4,0.9158000000000044,0.9450999999999965
+standard-reverse-firstTiny,5,0.9059000000000026,0.9329000000000036
+standard-reverse-firstTiny,6,0.8930000000000007,0.9201999999999941
+standard-reverse-firstTiny,7,0.9202999999999975,1.0210000000000008
+standard-reverse-firstTiny,8,0.8788000000000054,0.9366000000000057
+standard-reverse-firstTiny,9,1.2927999999999997,0.9793000000000021
+standard-reverse-firstTiny,10,0.9481000000000037,0.920100000000005
+standard-reverse-firstTiny,11,1.0919000000000025,0.9382000000000019
+standard-reverse-firstTiny,12,0.9138999999999982,0.9045000000000059
+standard-reverse-firstTiny,13,0.9253,0.9241000000000028
+standard-reverse-firstTiny,14,1.2156999999999982,1.1951999999999998
+standard-reverse-firstTiny,15,0.9858999999999938,0.8976000000000042
+standard-reverse-firstTiny,16,0.8811999999999998,1.200400000000002
+standard-reverse-dense,1,316.98069999999996,34.494699999999995
+standard-reverse-dense,2,311.4005000000001,36.10330000000002
+standard-reverse-dense,3,304.7012,35.40770000000002
+standard-reverse-dense,4,309.0187000000001,36.98340000000002
+standard-reverse-dense,5,309.48339999999996,35.272999999999996
+standard-reverse-dense,6,332.784,43.035899999999984
+standard-reverse-dense,7,308.4451,42.38749999999999
+standard-reverse-dense,8,307.399,37.57279999999999
+standard-reverse-dense,9,315.4968,36.313500000000005
+standard-reverse-dense,10,317.3815000000001,37.1494
+standard-reverse-dense,11,304.7025,39.86519999999999
+standard-reverse-dense,12,314.1387,37.45429999999999
+standard-reverse-dense,13,305.7670999999999,35.538
+standard-reverse-dense,14,321.9855,35.925399999999996
+standard-reverse-dense,15,322.58960000000013,40.469300000000004
+standard-reverse-dense,16,324.32330000000013,39.00110000000001
+standard-reverse-stops,1,76.12400000000002,25.018
+standard-reverse-stops,2,72.02650000000017,22.952200000000005
+standard-reverse-stops,3,73.00890000000004,23.368599999999986
+standard-reverse-stops,4,75.4552000000001,22.7329
+standard-reverse-stops,5,72.85240000000022,23.758800000000008
+standard-reverse-stops,6,83.90010000000007,29.480500000000006
+standard-reverse-stops,7,74.13000000000011,24.07310000000001
+standard-reverse-stops,8,73.63869999999997,22.8065
+standard-reverse-stops,9,72.61000000000013,23.346000000000004
+standard-reverse-stops,10,74.75859999999989,29.326600000000013
+standard-reverse-stops,11,73.81099999999992,28.801699999999983
+standard-reverse-stops,12,79.40079999999989,22.111800000000017
+standard-reverse-stops,13,72.69389999999999,24.57849999999999
+standard-reverse-stops,14,78.54379999999992,26.547699999999992
+standard-reverse-stops,15,82.01520000000005,27.667500000000018
+standard-reverse-stops,16,74.81449999999995,25.439400000000006
+standard-reverse-fixture,1,2.2717300000000025,2.2072000000000003
+standard-reverse-fixture,2,2.1380699999999933,1.9718200000000023
+standard-reverse-fixture,3,2.132589999999982,2.077969999999999
+standard-reverse-fixture,4,2.2295100000000048,2.1518999999999977
+standard-reverse-fixture,5,2.3121399999999994,1.9384500000000002
+standard-reverse-fixture,6,2.2169999999999845,2.1795500000000003
+standard-reverse-fixture,7,2.1737300000000004,2.0069299999999997
+standard-reverse-fixture,8,2.124350000000004,2.1869799999999997
+standard-reverse-fixture,9,2.2936099999999895,2.02302
+standard-reverse-fixture,10,2.1531199999999897,2.1223799999999984
+standard-reverse-fixture,11,2.3093900000000076,2.226370000000003
+standard-reverse-fixture,12,2.517579999999998,2.047879999999998
+standard-reverse-fixture,13,2.165840000000003,2.0564899999999993
+standard-reverse-fixture,14,2.216800000000012,2.041839999999999
+standard-reverse-fixture,15,2.8031799999999976,2.2038500000000028
+standard-reverse-fixture,16,2.0758299999999963,2.2322200000000008
+standard-reverse-sparse,1,4.131666666666661,4.716916666666663
+standard-reverse-sparse,2,4.050966666666682,4.383616666666664
+standard-reverse-sparse,3,4.04731666666665,4.185366666666671
+standard-reverse-sparse,4,4.260699999999967,4.3370166666666705
+standard-reverse-sparse,5,4.894249999999981,4.333966666666669
+standard-reverse-sparse,6,4.132599999999987,7.131833333333333
+standard-reverse-sparse,7,3.977583333333314,4.339299999999999
+standard-reverse-sparse,8,4.031149999999987,4.505666666666666
+standard-reverse-sparse,9,4.089250000000031,4.696899999999999
+standard-reverse-sparse,10,5.95511666666664,4.493733333333324
+standard-reverse-sparse,11,4.233833333333337,4.425883333333331
+standard-reverse-sparse,12,4.226016666666662,4.336383333333335
+standard-reverse-sparse,13,3.99709999999997,4.424366666666667
+standard-reverse-sparse,14,4.0731000000000295,4.443933333333329
+standard-reverse-sparse,15,4.600883333333324,4.713800000000002
+standard-reverse-sparse,16,4.22386666666667,4.401266666666658
+standard-reverse-tiny,1,0.013477000000000032,0.010736375000000038
+standard-reverse-tiny,2,0.01551112499999988,0.010059625000000025
+standard-reverse-tiny,3,0.01683275000000009,0.010611749999999986
+standard-reverse-tiny,4,0.01453850000000017,0.010395375000000016
+standard-reverse-tiny,5,0.015854500000000087,0.010171500000000009
+standard-reverse-tiny,6,0.014571875000000034,0.01248237500000002
+standard-reverse-tiny,7,0.015655500000000017,0.009391624999999949
+standard-reverse-tiny,8,0.015601749999999867,0.00894299999999994
+standard-reverse-tiny,9,0.014913250000000176,0.010192249999999988
+standard-reverse-tiny,10,0.013913625000000138,0.010484875000000003
+standard-reverse-tiny,11,0.014493124999999907,0.010622874999999966
+standard-reverse-tiny,12,0.013784875000000056,0.008817374999999999
+standard-reverse-tiny,13,0.01469775000000027,0.008245750000000029
+standard-reverse-tiny,14,0.010915874999999743,0.00997524999999996
+standard-reverse-tiny,15,0.013987500000000068,0.010408999999999936
+standard-reverse-tiny,16,0.016942750000000048,0.009574250000000006
+</template>
+</section>
+</div>
+<div class="read-next"><p>Next note · Trimesh</p>
+<a href="../../notes/trimesh-sections/index.html">Why convert one graph 292 times? <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></article></main>
+<footer class="shell"><div><strong>Plum</strong> Open-source research by Plum</div>
+<div><a href="../../feed.xml">Atom</a><a href="https://github.com/plumspace/plumspace.github.io">Source</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></footer>
+</body>
+</html>

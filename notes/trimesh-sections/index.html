@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="referrer" content="no-referrer">
+<title>Trimesh · Why convert one graph 292 times? · Plum</title>
+<meta name="description" content="Seven cuts through a mechanical assembly produced 292 separate contours. They needed seven graph conversions.">
+<link rel="canonical" href="https://plumspace.github.io/notes/trimesh-sections/">
+<link rel="alternate" hreflang="en" href="https://plumspace.github.io/notes/trimesh-sections/">
+<link rel="alternate" hreflang="ko" href="https://plumspace.github.io/ko/notes/trimesh-sections/">
+<link rel="alternate" hreflang="x-default" href="https://plumspace.github.io/notes/trimesh-sections/">
+<link rel="alternate" type="application/atom+xml" title="Plum" href="../../feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Trimesh · Why convert one graph 292 times? · Plum">
+<meta property="og:description" content="Seven cuts through a mechanical assembly produced 292 separate contours. They needed seven graph conversions.">
+<meta property="og:url" content="https://plumspace.github.io/notes/trimesh-sections/">
+<meta property="og:image" content="https://plumspace.github.io/assets/cover-en.png">
+<meta property="og:image:alt" content="A drawing of 59 polylines from the ezdxf experiment">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../assets/plum.svg">
+<link rel="stylesheet" href="../../assets/site.css">
+<script defer src="../../assets/metrics.js"></script><script defer src="../../assets/chart.js"></script><script defer src="../../assets/study.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="shell"><a class="brand" href="../../index.html"><img src="../../assets/plum.svg" alt="" width="32" height="36">Plum</a>
+<nav aria-label="Main"><a aria-current="page" href="../../index.html#notes">Research</a><a href="../../index.html#tools">Tools</a><a href="../../compare/index.html">Compare</a></nav>
+<div class="switch"><a class="lang" lang="ko" href="../../ko/notes/trimesh-sections/index.html" hreflang="ko">한국어</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></header>
+<main id="main" class="shell">
+<article class="study">
+<div class="crumbs"><a href="../../index.html#notes">← Research notes</a><time datetime="2026-12-22">2026-12-22</time></div>
+<div class="paper-head">
+<p class="eyebrow"><a href="https://github.com/mikedh/trimesh/pull/2780">Trimesh #2780</a><span>/</span>Open <small>(2026-12-26)</small></p>
+<h1>Why convert one graph 292 times?</h1><p class="deck">Seven cuts through a mechanical assembly produced 292 separate contours. They needed seven graph conversions.</p>
+</div>
+<div class="columns">
+<section class="prose" aria-label="Experiment">
+<h2>The change</h2><p>Each slice produced a graph in coordinate format. Each search asked SciPy to convert it into compressed rows. I prepared the float64 matrix once per slice. The 292 searches still run in the same order, but share the prepared matrix within their slice.</p>
+<h2>Where it stops helping</h2><p>Including closed polygon extraction reduced the saving to 19.9%. A single cut through a simple block took 0.9% longer, with the patch ahead in just nine of 18 pairs. SciPy can still build a transpose on each search.</p>
+<h2>How I measured</h2><p>Three pairs of fresh Python processes ran six alternating rounds each. Model loading and tracing were outside the timer. Each call includes graph construction. Numeric libraries used one thread.</p>
+<p class="micro">Windows x64 · CPython 3.11.9 · SciPy 1.17.1</p>
+<ul class="references">
+<li><a href="https://github.com/mikedh/trimesh/pull/2780">Pull request #2780 ↗</a></li>
+<li><a href="https://github.com/plumspace/trimesh/tree/54d8eb67dee8dd1328988823d2c358b7b2c69203/benchmarks/traversal-csr">Source & reproduction ↗</a></li>
+<li><a href="https://github.com/mikedh/trimesh/issues/1481">Slicing report ↗</a></li>
+<li><a download href="../../data/2780.csv">All workloads · CSV ↓</a></li>
+</ul>
+</section>
+<section class="report" aria-label="Measurements">
+<label for="case">Workload <span>(10)</span></label>
+<select id="case"><option value="cycloidal_seven_layers">Assembly · 7 sections</option><option value="cycloidal_closed_polygons">Sections and polygons</option><option value="cycloidal_load_path">Build paths from segments</option><option value="plate_one_layer">Perforated plate · 1 section</option><option value="block_one_layer">Simple block · 1 section</option><option value="dfs_128_loops">DFS · 128 rings</option><option value="bfs_128_loops">BFS · 128 rings</option><option value="dfs_one_loop">DFS · 1 ring</option><option value="dfs_one_edge">DFS · 1 edge</option><option value="intersection_only">Plane intersections only</option></select>
+<noscript><p>85.56 → 59.93 ms. <a href="../../data/2780.csv">CSV ↓</a></p></noscript>
+
+<div id="results" hidden>
+<div class="metrics" aria-live="polite" aria-atomic="true">
+<p id="headline"></p><strong id="delta"></strong><span id="medians"></span></div>
+<figure><div id="plot"></div><figcaption id="plot-info"></figcaption></figure>
+<p id="pair-note"></p>
+<div class="scroll-table" tabindex="0" aria-label="Timing summary" role="region">
+<table>
+<caption>Durations in <span id="unit"></span></caption>
+<thead><tr><th scope="col">Version</th><th scope="col">n</th><th scope="col">Median</th><th scope="col">MAD</th>
+<th scope="col">Min</th><th scope="col">Max</th></tr></thead>
+<tbody><tr><th scope="row">Before</th><td id="base-n"></td><td id="base-med"></td><td id="base-mad"></td><td id="base-min"></td><td id="base-max"></td></tr><tr><th scope="row">After</th><td id="patch-n"></td><td id="patch-med"></td><td id="patch-mad"></td><td id="patch-min"></td><td id="patch-max"></td></tr></tbody></table>
+</div>
+<p class="micro">MAD measures the median distance from the median. A small difference can fall within normal timing noise.</p>
+<div class="exports no-print">
+<button id="copy-md" type="button">Copy Markdown</button>
+<button id="save-svg" type="button">Save chart ↓</button>
+<button id="save-csv" type="button">Save CSV ↓</button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual-copy" readonly hidden aria-label="Copy Markdown"></textarea>
+</div>
+<template id="raw">workload,pair,base_ms,patch_ms
+cycloidal_seven_layers,1,85.0013,68.9061
+cycloidal_seven_layers,2,84.6818,57.5651
+cycloidal_seven_layers,3,83.2995,58.3166
+cycloidal_seven_layers,4,85.1532,60.2687
+cycloidal_seven_layers,5,89.4541,59.122
+cycloidal_seven_layers,6,86.0722,59.6782
+cycloidal_seven_layers,7,88.2881,65.5931
+cycloidal_seven_layers,8,88.9505,60.7323
+cycloidal_seven_layers,9,86.2596,59.9908
+cycloidal_seven_layers,10,84.9806,60.9071
+cycloidal_seven_layers,11,84.2852,59.8744
+cycloidal_seven_layers,12,84.5056,60.3245
+cycloidal_seven_layers,13,84.7436,58.5806
+cycloidal_seven_layers,14,85.9731,59.093
+cycloidal_seven_layers,15,94.3901,74.4762
+cycloidal_seven_layers,16,85.1357,60.2376
+cycloidal_seven_layers,17,88.1729,58.8232
+cycloidal_seven_layers,18,88.7857,58.3364
+cycloidal_closed_polygons,1,139.1843,107.4015
+cycloidal_closed_polygons,2,133.844,108.0402
+cycloidal_closed_polygons,3,145.2619,110.4219
+cycloidal_closed_polygons,4,136.4635,106.5484
+cycloidal_closed_polygons,5,136.2927,108.6459
+cycloidal_closed_polygons,6,133.1541,119.1582
+cycloidal_closed_polygons,7,138.2096,113.0312
+cycloidal_closed_polygons,8,149.0533,111.6611
+cycloidal_closed_polygons,9,155.2088,110.1458
+cycloidal_closed_polygons,10,136.1764,109.2261
+cycloidal_closed_polygons,11,135.4449,113.079
+cycloidal_closed_polygons,12,137.7045,111.8165
+cycloidal_closed_polygons,13,136.9305,109.6144
+cycloidal_closed_polygons,14,135.1058,112.7951
+cycloidal_closed_polygons,15,138.0489,109.6067
+cycloidal_closed_polygons,16,137.9888,112.9133
+cycloidal_closed_polygons,17,137.8287,107.6884
+cycloidal_closed_polygons,18,135.4833,109.8261
+cycloidal_load_path,1,78.8504,48.1688
+cycloidal_load_path,2,73.6199,49.0915
+cycloidal_load_path,3,77.9134,48.6478
+cycloidal_load_path,4,73.8966,47.2531
+cycloidal_load_path,5,73.4711,49.7403
+cycloidal_load_path,6,79.0178,48.1751
+cycloidal_load_path,7,75.8254,48.2209
+cycloidal_load_path,8,74.9592,51.2854
+cycloidal_load_path,9,75.5853,48.421
+cycloidal_load_path,10,74.3455,48.1109
+cycloidal_load_path,11,74.9887,49.2682
+cycloidal_load_path,12,74.3198,48.7917
+cycloidal_load_path,13,76.188,62.8399
+cycloidal_load_path,14,75.6358,50.1561
+cycloidal_load_path,15,82.6893,49.0822
+cycloidal_load_path,16,76.9418,48.6862
+cycloidal_load_path,17,75.4337,49.7649
+cycloidal_load_path,18,73.8798,48.0218
+plate_one_layer,1,1.482075,1.35291
+plate_one_layer,2,1.46634,1.296475
+plate_one_layer,3,1.52244,1.267025
+plate_one_layer,4,1.49559,1.28179
+plate_one_layer,5,1.515295,1.311705
+plate_one_layer,6,1.476855,1.390445
+plate_one_layer,7,1.507055,1.28838
+plate_one_layer,8,1.633045,1.2937
+plate_one_layer,9,1.552365,1.34949
+plate_one_layer,10,1.6323,1.298075
+plate_one_layer,11,1.52582,1.284045
+plate_one_layer,12,1.513025,1.30969
+plate_one_layer,13,1.77161,1.94075
+plate_one_layer,14,1.518975,1.268705
+plate_one_layer,15,1.509695,1.293475
+plate_one_layer,16,1.523505,1.26635
+plate_one_layer,17,1.52961,1.462945
+plate_one_layer,18,1.506155,1.278085
+block_one_layer,1,0.65049,0.6276075
+block_one_layer,2,0.6002275,0.6185075
+block_one_layer,3,0.613725,0.6096875
+block_one_layer,4,0.6102975,0.6072275
+block_one_layer,5,0.65382,0.6194325
+block_one_layer,6,0.6169825,0.655855
+block_one_layer,7,0.605225,0.6236975
+block_one_layer,8,0.64067,0.6613875
+block_one_layer,9,0.6450075,0.6247475
+block_one_layer,10,0.62769,0.6582525
+block_one_layer,11,0.61307,0.6332375
+block_one_layer,12,0.6152325,0.6134025
+block_one_layer,13,0.6110775,0.6179625
+block_one_layer,14,0.7440675,0.658845
+block_one_layer,15,0.620325,0.61705
+block_one_layer,16,0.609995,0.6110625
+block_one_layer,17,0.60816,0.6321725
+block_one_layer,18,0.6404325,0.6132725
+dfs_128_loops,1,11.524766666666666,5.309
+dfs_128_loops,2,11.833666666666666,5.1402
+dfs_128_loops,3,11.190166666666666,6.052166666666667
+dfs_128_loops,4,11.654766666666665,5.1541
+dfs_128_loops,5,11.2616,5.114666666666667
+dfs_128_loops,6,11.6999,5.200933333333333
+dfs_128_loops,7,14.4001,5.2473
+dfs_128_loops,8,12.225166666666667,5.2254
+dfs_128_loops,9,11.524266666666666,5.318666666666667
+dfs_128_loops,10,11.7147,5.3028
+dfs_128_loops,11,11.638166666666667,5.189133333333333
+dfs_128_loops,12,11.622,5.250933333333333
+dfs_128_loops,13,11.429566666666666,5.203133333333333
+dfs_128_loops,14,11.830566666666666,5.331433333333333
+dfs_128_loops,15,12.029566666666666,5.3927
+dfs_128_loops,16,11.502933333333335,5.1473
+dfs_128_loops,17,11.6484,5.3132
+dfs_128_loops,18,12.2141,5.426933333333333
+bfs_128_loops,1,11.208766666666666,5.876133333333333
+bfs_128_loops,2,10.9603,5.010566666666667
+bfs_128_loops,3,11.269033333333335,5.07
+bfs_128_loops,4,10.97,4.937833333333333
+bfs_128_loops,5,11.4532,4.947433333333333
+bfs_128_loops,6,12.1916,5.138866666666667
+bfs_128_loops,7,11.280166666666666,4.991733333333333
+bfs_128_loops,8,12.383833333333333,5.057333333333333
+bfs_128_loops,9,11.653733333333333,5.0717
+bfs_128_loops,10,11.270966666666666,5.010333333333333
+bfs_128_loops,11,11.440933333333334,5.062366666666667
+bfs_128_loops,12,11.319933333333333,4.965533333333333
+bfs_128_loops,13,11.818233333333334,5.303766666666667
+bfs_128_loops,14,12.078333333333333,5.1307
+bfs_128_loops,15,11.908466666666666,5.0568
+bfs_128_loops,16,11.292633333333335,5.0138
+bfs_128_loops,17,11.5141,5.0176
+bfs_128_loops,18,11.3615,5.0698
+dfs_one_loop,1,0.58562,0.7130033333333333
+dfs_one_loop,2,0.5230433333333333,0.49553
+dfs_one_loop,3,0.48583,0.48775666666666667
+dfs_one_loop,4,0.48552666666666666,0.5013033333333333
+dfs_one_loop,5,0.49449333333333334,0.48892
+dfs_one_loop,6,0.5048133333333333,0.5003566666666667
+dfs_one_loop,7,0.53952,0.5005333333333333
+dfs_one_loop,8,0.4942666666666667,0.4951633333333333
+dfs_one_loop,9,0.48566333333333334,0.49997
+dfs_one_loop,10,0.54091,0.5085033333333333
+dfs_one_loop,11,0.53092,0.5001866666666667
+dfs_one_loop,12,0.48264,0.5007133333333333
+dfs_one_loop,13,0.4959133333333333,0.4872
+dfs_one_loop,14,0.5107066666666666,0.5127866666666667
+dfs_one_loop,15,0.49275,0.5047133333333333
+dfs_one_loop,16,0.48664,0.5129433333333333
+dfs_one_loop,17,0.6539466666666667,0.51987
+dfs_one_loop,18,0.49391666666666667,0.49948
+dfs_one_edge,1,0.09843133333333333,0.097372
+dfs_one_edge,2,0.09456066666666667,0.098372
+dfs_one_edge,3,0.094278,0.096966
+dfs_one_edge,4,0.09465,0.09601533333333333
+dfs_one_edge,5,0.09777733333333333,0.097694
+dfs_one_edge,6,0.09957733333333332,0.09671466666666667
+dfs_one_edge,7,0.10032666666666668,0.09645666666666668
+dfs_one_edge,8,0.09796466666666667,0.10085133333333333
+dfs_one_edge,9,0.09632133333333333,0.10376666666666667
+dfs_one_edge,10,0.097732,0.099552
+dfs_one_edge,11,0.099932,0.09671866666666668
+dfs_one_edge,12,0.100682,0.104964
+dfs_one_edge,13,0.10573466666666667,0.115384
+dfs_one_edge,14,0.09783866666666667,0.10532466666666668
+dfs_one_edge,15,0.11192066666666667,0.10030066666666668
+dfs_one_edge,16,0.10058266666666667,0.09762733333333333
+dfs_one_edge,17,0.111714,0.100428
+dfs_one_edge,18,0.099662,0.100576
+intersection_only,1,11.3219,13.97005
+intersection_only,2,10.83775,10.91755
+intersection_only,3,10.75825,11.00325
+intersection_only,4,10.4561,10.7326
+intersection_only,5,11.28965,10.4415
+intersection_only,6,10.3836,11.21545
+intersection_only,7,11.0085,11.0606
+intersection_only,8,10.7994,10.9961
+intersection_only,9,10.9111,10.7977
+intersection_only,10,10.66185,11.4715
+intersection_only,11,10.9255,10.87965
+intersection_only,12,10.50455,10.75495
+intersection_only,13,11.08035,11.3573
+intersection_only,14,11.2949,10.7607
+intersection_only,15,13.34,11.6691
+intersection_only,16,11.15895,11.0115
+intersection_only,17,10.70745,10.87055
+intersection_only,18,10.863,10.663
+</template>
+</section>
+</div>
+<div class="read-next"><p>Next note · Marked</p>
+<a href="../../notes/marked-tables/index.html">When is a pipe just a separator? <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></article></main>
+<footer class="shell"><div><strong>Plum</strong> Open-source research by Plum</div>
+<div><a href="../../feed.xml">Atom</a><a href="https://github.com/plumspace/plumspace.github.io">Source</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></footer>
+</body>
+</html>

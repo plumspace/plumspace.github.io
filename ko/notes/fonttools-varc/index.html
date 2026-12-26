@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'self'; font-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta name="referrer" content="no-referrer">
+<title>FontTools · 두 번째 글자를 읽는 비용은? · Plum</title>
+<meta name="description" content="CPython 3.14에서 Noto CJK 테스트 글꼴 네 종의 전체 글자 폭을 읽는 속도가 10.8~11.1배 빨라졌습니다. 두 글자만 읽으면 더 오래 걸렸습니다.">
+<link rel="canonical" href="https://plumspace.github.io/ko/notes/fonttools-varc/">
+<link rel="alternate" hreflang="en" href="https://plumspace.github.io/notes/fonttools-varc/">
+<link rel="alternate" hreflang="ko" href="https://plumspace.github.io/ko/notes/fonttools-varc/">
+<link rel="alternate" hreflang="x-default" href="https://plumspace.github.io/notes/fonttools-varc/">
+<link rel="alternate" type="application/atom+xml" title="Plum" href="../../../ko/feed.xml">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FontTools · 두 번째 글자를 읽는 비용은? · Plum">
+<meta property="og:description" content="CPython 3.14에서 Noto CJK 테스트 글꼴 네 종의 전체 글자 폭을 읽는 속도가 10.8~11.1배 빨라졌습니다. 두 글자만 읽으면 더 오래 걸렸습니다.">
+<meta property="og:url" content="https://plumspace.github.io/ko/notes/fonttools-varc/">
+<meta property="og:image" content="https://plumspace.github.io/assets/cover-ko.png">
+<meta property="og:image:alt" content="ezdxf 실험에 쓰인 폴리선 59개의 지도">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="../../../assets/plum.svg">
+<link rel="stylesheet" href="../../../assets/site.css">
+<script defer src="../../../assets/metrics.js"></script><script defer src="../../../assets/chart.js"></script><script defer src="../../../assets/study.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="shell"><a class="brand" href="../../../ko/index.html"><img src="../../../assets/plum.svg" alt="" width="32" height="36">Plum</a>
+<nav aria-label="주 메뉴"><a aria-current="page" href="../../../ko/index.html#notes">연구 기록</a><a href="../../../ko/index.html#tools">도구</a><a href="../../../ko/compare/index.html">성능 비교</a></nav>
+<div class="switch"><a class="lang" lang="en" href="../../../notes/fonttools-varc/index.html" hreflang="en">English</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></header>
+<main id="main" class="shell">
+<article class="study">
+<div class="crumbs"><a href="../../../ko/index.html#notes">← 연구 기록</a><time datetime="2026-12-20">2026-12-20</time></div>
+<div class="paper-head">
+<p class="eyebrow"><a href="https://github.com/fonttools/fonttools/pull/4574">FontTools #4574</a><span>/</span>병합 <small>(2026-12-26)</small></p>
+<h1>두 번째 글자를 읽는 비용은?</h1><p class="deck">CPython 3.14에서 Noto CJK 테스트 글꼴 네 종의 전체 글자 폭을 읽는 속도가 10.8~11.1배 빨라졌습니다. 두 글자만 읽으면 더 오래 걸렸습니다.</p>
+</div>
+<div class="columns">
+<section class="prose" aria-label="실험 내용">
+<h2>바꾼 부분</h2><p>목록을 한 번 훑는 일은 저렴하지만 수천 번 반복하면 비용이 커집니다. 처음에는 모든 글리프의 위치를 미리 색인했더니 한 번 조회할 때도 훨씬 느려졌습니다. 제출한 버전은 처음 찾은 위치를 기억하고 다음 요청에서 색인을 만듭니다. 글리프를 그릴 때도 실제로 바꿀 변환 정보만 따로 복사합니다.</p>
+<h2>효과가 작아지는 조건</h2><p>Sans SC TTF에서 두 글자의 폭만 읽는 시간은 36.8µs에서 113.2µs로 늘었습니다. 전체 글꼴을 그리는 속도는 1.36배 빨라졌습니다. 색인은 대상 글리프마다 정수 하나를 보관하므로 VARC 적용 범위를 직접 바꾸면 글리프 집합도 다시 만들어야 합니다.</p>
+<h2>측정 방법</h2><p>파이썬 버전마다 여섯 번씩 측정했습니다. 차트에서는 색인만 적용한 초기 버전을 뺐습니다. 그리기 실험에서는 글리프를 기록용 펜에 전달합니다. 조판과 래스터화, 화면 표시는 제외했습니다.</p>
+<p class="micro">Windows x64 · CPython 3.14.6 / 3.11.9</p>
+<ul class="references">
+<li><a href="https://github.com/fonttools/fonttools/pull/4574">코드 변경 #4574 ↗</a></li>
+<li><a href="https://github.com/plumspace/fonttools/tree/c8f5ce3056cd73012610aec79f4964a8e2c82392/Benchmarks/varc">원자료와 재현 방법 ↗</a></li>
+<li><a href="https://github.com/notofonts/noto-cjk-varco/releases/tag/v0.005">Noto CJK 테스트 글꼴 ↗</a></li>
+<li><a download href="../../../data/4574.csv">전체 측정값 · CSV ↓</a></li>
+</ul>
+</section>
+<section class="report" aria-label="측정 결과">
+<label for="case">입력 조건 <span>(40)</span></label>
+<select id="case"><option value="314-0-widths">전체 폭 · Sans SC TTF · 3.14</option><option value="314-0-draw">전체 그리기 · Sans SC TTF · 3.14</option><option value="314-0-first">첫 글리프 · Sans SC TTF · 3.14</option><option value="314-0-last">마지막 글리프 · Sans SC TTF · 3.14</option><option value="314-0-pair">두 글리프 · Sans SC TTF · 3.14</option><option value="314-1-widths">전체 폭 · Sans SC CFF2 · 3.14</option><option value="314-1-draw">전체 그리기 · Sans SC CFF2 · 3.14</option><option value="314-1-first">첫 글리프 · Sans SC CFF2 · 3.14</option><option value="314-1-last">마지막 글리프 · Sans SC CFF2 · 3.14</option><option value="314-1-pair">두 글리프 · Sans SC CFF2 · 3.14</option><option value="314-2-widths">전체 폭 · Serif JP TTF · 3.14</option><option value="314-2-draw">전체 그리기 · Serif JP TTF · 3.14</option><option value="314-2-first">첫 글리프 · Serif JP TTF · 3.14</option><option value="314-2-last">마지막 글리프 · Serif JP TTF · 3.14</option><option value="314-2-pair">두 글리프 · Serif JP TTF · 3.14</option><option value="314-3-widths">전체 폭 · Serif JP CFF2 · 3.14</option><option value="314-3-draw">전체 그리기 · Serif JP CFF2 · 3.14</option><option value="314-3-first">첫 글리프 · Serif JP CFF2 · 3.14</option><option value="314-3-last">마지막 글리프 · Serif JP CFF2 · 3.14</option><option value="314-3-pair">두 글리프 · Serif JP CFF2 · 3.14</option><option value="311-0-widths">전체 폭 · Sans SC TTF · 3.11</option><option value="311-0-draw">전체 그리기 · Sans SC TTF · 3.11</option><option value="311-0-first">첫 글리프 · Sans SC TTF · 3.11</option><option value="311-0-last">마지막 글리프 · Sans SC TTF · 3.11</option><option value="311-0-pair">두 글리프 · Sans SC TTF · 3.11</option><option value="311-1-widths">전체 폭 · Sans SC CFF2 · 3.11</option><option value="311-1-draw">전체 그리기 · Sans SC CFF2 · 3.11</option><option value="311-1-first">첫 글리프 · Sans SC CFF2 · 3.11</option><option value="311-1-last">마지막 글리프 · Sans SC CFF2 · 3.11</option><option value="311-1-pair">두 글리프 · Sans SC CFF2 · 3.11</option><option value="311-2-widths">전체 폭 · Serif JP TTF · 3.11</option><option value="311-2-draw">전체 그리기 · Serif JP TTF · 3.11</option><option value="311-2-first">첫 글리프 · Serif JP TTF · 3.11</option><option value="311-2-last">마지막 글리프 · Serif JP TTF · 3.11</option><option value="311-2-pair">두 글리프 · Serif JP TTF · 3.11</option><option value="311-3-widths">전체 폭 · Serif JP CFF2 · 3.11</option><option value="311-3-draw">전체 그리기 · Serif JP CFF2 · 3.11</option><option value="311-3-first">첫 글리프 · Serif JP CFF2 · 3.11</option><option value="311-3-last">마지막 글리프 · Serif JP CFF2 · 3.11</option><option value="311-3-pair">두 글리프 · Serif JP CFF2 · 3.11</option></select>
+<noscript><p>4.68 → 0.435 ms. <a href="../../../data/4574.csv">CSV ↓</a></p></noscript>
+
+<div id="results" hidden>
+<div class="metrics" aria-live="polite" aria-atomic="true">
+<p id="headline"></p><strong id="delta"></strong><span id="medians"></span></div>
+<figure><div id="plot"></div><figcaption id="plot-info"></figcaption></figure>
+<p id="pair-note"></p>
+<div class="scroll-table" tabindex="0" aria-label="측정 요약" role="region">
+<table>
+<caption>시간 단위 <span id="unit"></span></caption>
+<thead><tr><th scope="col">버전</th><th scope="col">n</th><th scope="col">중앙값</th><th scope="col">MAD</th>
+<th scope="col">최소</th><th scope="col">최대</th></tr></thead>
+<tbody><tr><th scope="row">변경 전</th><td id="base-n"></td><td id="base-med"></td><td id="base-mad"></td><td id="base-min"></td><td id="base-max"></td></tr><tr><th scope="row">변경 후</th><td id="patch-n"></td><td id="patch-med"></td><td id="patch-mad"></td><td id="patch-min"></td><td id="patch-max"></td></tr></tbody></table>
+</div>
+<p class="micro">MAD는 각 값이 중앙값에서 얼마나 떨어졌는지 나타내는 거리의 중앙값입니다. 작은 차이는 측정 오차일 수 있습니다.</p>
+<div class="exports no-print">
+<button id="copy-md" type="button">마크다운 복사</button>
+<button id="save-svg" type="button">그래프 저장 ↓</button>
+<button id="save-csv" type="button">CSV 저장 ↓</button></div>
+<p id="notice" role="status"></p>
+<textarea id="manual-copy" readonly hidden aria-label="마크다운 복사"></textarea>
+</div>
+<template id="raw">workload,pair,base_ms,patch_ms
+314-0-widths,1,4.52243,0.69216
+314-0-widths,2,4.71433,0.43365
+314-0-widths,3,4.85953,0.43537
+314-0-widths,4,4.64971,0.44562
+314-0-widths,5,4.64054,0.42933
+314-0-widths,6,4.85768,0.428
+314-0-draw,1,105.9151,90.714
+314-0-draw,2,116.9256,70.13735
+314-0-draw,3,96.44935,69.6894
+314-0-draw,4,94.4375,99.8798
+314-0-draw,5,94.6202,69.13125
+314-0-draw,6,94.8747,70.92135
+314-0-first,1,0.032971,0.042637
+314-0-first,2,0.029607,0.030128
+314-0-first,3,0.029202,0.029989
+314-0-first,4,0.03021,0.055275
+314-0-first,5,0.029876,0.034672
+314-0-first,6,0.02982,0.029374
+314-0-last,1,0.037669,0.062162
+314-0-last,2,0.037621,0.036105
+314-0-last,3,0.036853,0.037147
+314-0-last,4,0.040486,0.061951
+314-0-last,5,0.037855,0.035406
+314-0-last,6,0.036121,0.036336
+314-0-pair,1,0.03863,0.162004
+314-0-pair,2,0.036539,0.111666
+314-0-pair,3,0.038141,0.114682
+314-0-pair,4,0.036182,0.160828
+314-0-pair,5,0.036332,0.110404
+314-0-pair,6,0.036991,0.109858
+314-1-widths,1,4.71622,0.42282
+314-1-widths,2,4.78561,0.73277
+314-1-widths,3,4.74147,0.43101
+314-1-widths,4,4.94122,0.60113
+314-1-widths,5,4.71691,0.41812
+314-1-widths,6,4.72239,0.42221
+314-1-draw,1,106.8026,83.2038
+314-1-draw,2,106.9939,96.4849
+314-1-draw,3,106.67525,80.6707
+314-1-draw,4,107.2566,110.77105
+314-1-draw,5,106.83825,80.8147
+314-1-draw,6,107.6232,85.18315
+314-1-first,1,0.029339,0.029793
+314-1-first,2,0.03032,0.038644
+314-1-first,3,0.02896,0.029634
+314-1-first,4,0.030248,0.029422
+314-1-first,5,0.029299,0.031423
+314-1-first,6,0.029769,0.030136
+314-1-last,1,0.040614,0.037395
+314-1-last,2,0.038439,0.046313
+314-1-last,3,0.036739,0.038113
+314-1-last,4,0.037181,0.047248
+314-1-last,5,0.039224,0.036948
+314-1-last,6,0.036155,0.041468
+314-1-pair,1,0.037188,0.111351
+314-1-pair,2,0.036708,0.134523
+314-1-pair,3,0.036453,0.11267
+314-1-pair,4,0.037496,0.152242
+314-1-pair,5,0.037838,0.109861
+314-1-pair,6,0.038025,0.108981
+314-2-widths,1,4.8648,0.48542
+314-2-widths,2,4.73328,0.43094
+314-2-widths,3,4.76694,0.43281
+314-2-widths,4,4.71053,0.4294
+314-2-widths,5,4.65876,0.42985
+314-2-widths,6,4.66394,0.42225
+314-2-draw,1,115.7475,82.2346
+314-2-draw,2,113.3661,83.4344
+314-2-draw,3,112.45925,81.5418
+314-2-draw,4,108.3575,105.34545
+314-2-draw,5,109.24705,79.64095
+314-2-draw,6,111.0547,79.71685
+314-2-first,1,0.033317,0.031707
+314-2-first,2,0.030499,0.029255
+314-2-first,3,0.030282,0.029845
+314-2-first,4,0.031814,0.030689
+314-2-first,5,0.030121,0.030628
+314-2-first,6,0.030101,0.029636
+314-2-last,1,0.045045,0.037755
+314-2-last,2,0.036676,0.036946
+314-2-last,3,0.036579,0.037748
+314-2-last,4,0.036484,0.037075
+314-2-last,5,0.038632,0.037648
+314-2-last,6,0.036498,0.03583
+314-2-pair,1,0.043428,0.115782
+314-2-pair,2,0.037408,0.109555
+314-2-pair,3,0.037081,0.110045
+314-2-pair,4,0.037905,0.111334
+314-2-pair,5,0.036869,0.111313
+314-2-pair,6,0.039179,0.108624
+314-3-widths,1,4.81812,0.43124
+314-3-widths,2,4.69115,0.43293
+314-3-widths,3,4.71612,0.42693
+314-3-widths,4,4.67321,0.57587
+314-3-widths,5,4.68274,0.41829
+314-3-widths,6,6.12027,0.43575
+314-3-draw,1,143.5625,99.34175
+314-3-draw,2,135.2574,122.79045
+314-3-draw,3,128.1602,96.52665
+314-3-draw,4,124.86205,129.3777
+314-3-draw,5,125.01405,96.2744
+314-3-draw,6,149.614,95.02335
+314-3-first,1,0.030831,0.029136
+314-3-first,2,0.02961,0.0474
+314-3-first,3,0.028742,0.029398
+314-3-first,4,0.028223,0.030805
+314-3-first,5,0.030287,0.030813
+314-3-first,6,0.052528,0.030387
+314-3-last,1,0.045731,0.036858
+314-3-last,2,0.03672,0.060505
+314-3-last,3,0.037111,0.037513
+314-3-last,4,0.036602,0.037807
+314-3-last,5,0.038128,0.037
+314-3-last,6,0.059545,0.038702
+314-3-pair,1,0.040624,0.111034
+314-3-pair,2,0.037804,0.105722
+314-3-pair,3,0.03755,0.109831
+314-3-pair,4,0.037691,0.157962
+314-3-pair,5,0.037102,0.110643
+314-3-pair,6,0.036914,0.111614
+311-0-widths,1,5.39267,0.37408
+311-0-widths,2,4.07413,0.56358
+311-0-widths,3,4.08393,0.55642
+311-0-widths,4,4.1123,0.36427
+311-0-widths,5,4.08633,0.37204
+311-0-widths,6,4.12442,0.59731
+311-0-draw,1,119.1062,76.24985
+311-0-draw,2,111.70865,114.92275
+311-0-draw,3,111.7001,94.9049
+311-0-draw,4,112.594,78.37365
+311-0-draw,5,111.72485,77.46495
+311-0-draw,6,110.88615,82.39565
+311-0-first,1,0.049879,0.03079
+311-0-first,2,0.030221,0.049581
+311-0-first,3,0.029245,0.046306
+311-0-first,4,0.029,0.027044
+311-0-first,5,0.030221,0.029473
+311-0-first,6,0.028662,0.029088
+311-0-last,1,0.05013,0.036602
+311-0-last,2,0.035343,0.047194
+311-0-last,3,0.035181,0.057201
+311-0-last,4,0.035479,0.035422
+311-0-last,5,0.034813,0.037002
+311-0-last,6,0.03524,0.045394
+311-0-pair,1,0.059474,0.095228
+311-0-pair,2,0.036187,0.122137
+311-0-pair,3,0.035185,0.147227
+311-0-pair,4,0.034828,0.095789
+311-0-pair,5,0.03549,0.099482
+311-0-pair,6,0.035235,0.16357
+311-1-widths,1,4.1405,0.36648
+311-1-widths,2,4.15816,0.36501
+311-1-widths,3,4.15931,0.3721
+311-1-widths,4,4.17468,0.36789
+311-1-widths,5,4.40985,0.6275
+311-1-widths,6,4.27458,0.54347
+311-1-draw,1,149.02345,90.3026
+311-1-draw,2,168.8305,103.9619
+311-1-draw,3,126.66155,91.21745
+311-1-draw,4,125.3937,101.242
+311-1-draw,5,132.13125,116.60725
+311-1-draw,6,135.97745,94.1051
+311-1-first,1,0.029226,0.028786
+311-1-first,2,0.029867,0.030763
+311-1-first,3,0.035134,0.030467
+311-1-first,4,0.029328,0.031446
+311-1-first,5,0.029982,0.030573
+311-1-first,6,0.029683,0.030057
+311-1-last,1,0.036386,0.037296
+311-1-last,2,0.046171,0.038849
+311-1-last,3,0.034851,0.038394
+311-1-last,4,0.034943,0.037227
+311-1-last,5,0.035262,0.037027
+311-1-last,6,0.035296,0.038754
+311-1-pair,1,0.040853,0.096955
+311-1-pair,2,0.036514,0.108054
+311-1-pair,3,0.035679,0.097129
+311-1-pair,4,0.035519,0.094741
+311-1-pair,5,0.036604,0.145729
+311-1-pair,6,0.039263,0.152049
+311-2-widths,1,4.94364,0.37481
+311-2-widths,2,4.51404,0.36849
+311-2-widths,3,4.25408,0.37826
+311-2-widths,4,4.37217,0.37464
+311-2-widths,5,4.90233,0.37376
+311-2-widths,6,4.32977,0.55285
+311-2-draw,1,145.0734,87.66195
+311-2-draw,2,129.1484,104.02965
+311-2-draw,3,127.72605,88.4317
+311-2-draw,4,126.9288,88.35395
+311-2-draw,5,148.98245,88.15225
+311-2-draw,6,129.99505,98.37955
+311-2-first,1,0.042254,0.028557
+311-2-first,2,0.03756,0.030755
+311-2-first,3,0.029234,0.029504
+311-2-first,4,0.029286,0.029828
+311-2-first,5,0.029428,0.0301
+311-2-first,6,0.02892,0.037707
+311-2-last,1,0.038765,0.037687
+311-2-last,2,0.036981,0.041081
+311-2-last,3,0.039355,0.038066
+311-2-last,4,0.036071,0.039458
+311-2-last,5,0.035662,0.043082
+311-2-last,6,0.035867,0.038556
+311-2-pair,1,0.037744,0.098042
+311-2-pair,2,0.03813,0.097629
+311-2-pair,3,0.036949,0.096013
+311-2-pair,4,0.03658,0.097887
+311-2-pair,5,0.036783,0.097071
+311-2-pair,6,0.035742,0.152619
+311-3-widths,1,4.78749,0.44727
+311-3-widths,2,4.32981,0.36712
+311-3-widths,3,4.35787,0.35133
+311-3-widths,4,4.21885,0.35016
+311-3-widths,5,4.22827,0.36081
+311-3-widths,6,4.5953,0.54239
+311-3-draw,1,170.79315,122.7774
+311-3-draw,2,146.41405,124.3353
+311-3-draw,3,145.94875,108.1864
+311-3-draw,4,145.9664,106.28105
+311-3-draw,5,148.9223,104.8076
+311-3-draw,6,149.64495,110.2475
+311-3-first,1,0.034396,0.043124
+311-3-first,2,0.029673,0.031102
+311-3-first,3,0.028699,0.030516
+311-3-first,4,0.029501,0.031647
+311-3-first,5,0.029519,0.032757
+311-3-first,6,0.028576,0.031084
+311-3-last,1,0.044437,0.038459
+311-3-last,2,0.036931,0.039233
+311-3-last,3,0.036513,0.039407
+311-3-last,4,0.036024,0.041574
+311-3-last,5,0.036217,0.038201
+311-3-last,6,0.038763,0.038361
+311-3-pair,1,0.038517,0.137952
+311-3-pair,2,0.038108,0.099288
+311-3-pair,3,0.037198,0.097969
+311-3-pair,4,0.035514,0.102124
+311-3-pair,5,0.036249,0.103508
+311-3-pair,6,0.036045,0.151566
+</template>
+</section>
+</div>
+<div class="read-next"><p>다음 연구 · ezdxf</p>
+<a href="../../../ko/notes/ezdxf-format/index.html">같은 형식을 5,650번 읽어야 할까? <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></article></main>
+<footer class="shell"><div><strong>Plum</strong> Plum의 오픈소스 연구 기록</div>
+<div><a href="../../../ko/feed.xml">Atom</a><a href="https://github.com/plumspace/plumspace.github.io">소스 코드</a><a class="external" href="https://github.com/plumspace">GitHub <svg class="arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12H21M13 4l8 8-8 8"/></svg></a></div></footer>
+</body>
+</html>

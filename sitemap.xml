@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://plumspace.github.io/</loc></url>
 <url><loc>https://plumspace.github.io/compare/</loc></url>
+<url><loc>https://plumspace.github.io/notes/leaflet-clipping/</loc></url>
+<url><loc>https://plumspace.github.io/notes/pyparsing-strings/</loc></url>
+<url><loc>https://plumspace.github.io/notes/pillow-palette/</loc></url>
 <url><loc>https://plumspace.github.io/notes/ezdxf-format/</loc></url>
 <url><loc>https://plumspace.github.io/notes/ezdxf-batches/</loc></url>
 <url><loc>https://plumspace.github.io/notes/turf-neighbors/</loc></url>
@@ -10,6 +13,9 @@
 <url><loc>https://plumspace.github.io/notes/fonttools-varc/</loc></url>
 <url><loc>https://plumspace.github.io/ko/</loc></url>
 <url><loc>https://plumspace.github.io/ko/compare/</loc></url>
+<url><loc>https://plumspace.github.io/ko/notes/leaflet-clipping/</loc></url>
+<url><loc>https://plumspace.github.io/ko/notes/pyparsing-strings/</loc></url>
+<url><loc>https://plumspace.github.io/ko/notes/pillow-palette/</loc></url>
 <url><loc>https://plumspace.github.io/ko/notes/ezdxf-format/</loc></url>
 <url><loc>https://plumspace.github.io/ko/notes/ezdxf-batches/</loc></url>
 <url><loc>https://plumspace.github.io/ko/notes/turf-neighbors/</loc></url>

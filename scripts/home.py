@@ -62,7 +62,7 @@ def home(p):
     for n, item in STUDIES.items():
         source = SOURCES[n]
         a, b, unit = summary(n)
-        rows += f"""<li data-state="{item["state"]}" data-runtime="{"python" if "Python" in item["runtime"] else "node"}">
+        rows += f"""<li data-state="{item["state"]}" data-runtime="{"python" if "Python" in item["runtime"] else "javascript"}">
 <a href="{p.note(n)}"><span class="index-project">{item["name"]}</span>
 <span class="index-title">{item["title"][lang]}</span>
 <span class="index-timing">{a} → {b} {unit}</span><span class="index-state {item["state"]}">{p.state(n)}</span>
@@ -73,7 +73,7 @@ def home(p):
             ("all", t("All", "전체")),
             ("merged", t("Merged", "병합")),
             ("python", "Python"),
-            ("node", "Node.js"),
+            ("javascript", "JavaScript"),
         ]
     )
     sample = "guide-ko.html" if lang else "guide.html"

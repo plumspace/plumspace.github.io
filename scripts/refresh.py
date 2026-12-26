@@ -29,9 +29,9 @@ FONT = [
 
 def download(path):
     if len(sys.argv) == 3 and sys.argv[1] == "--cache":
-        dest = Path(sys.argv[2]) / (
-            "-".join(path.split("/")[1:3]) + "-" + path.split("/")[-1]
-        )
+        # Include the subdirectory. Different Python releases use the same filenames.
+        name = path.rsplit("/", 1)[-1]
+        dest = Path(sys.argv[2]) / f"{hashlib.sha256(path.encode()).hexdigest()}-{name}"
         if dest.exists():
             return dest.read_bytes()
     else:
@@ -51,7 +51,38 @@ def series(item):
         return json.loads(download(path + "/" + name + ".json"))
 
     number = int(item["pr"].split("/")[-1])
-    if number == 4574:
+
+    def paired(runs, prefix=""):
+        for run in runs[1:]:
+            assert run["environment"] == runs[0]["environment"]
+            assert run["ms"].keys() == runs[0]["ms"].keys()
+        for key in runs[0]["ms"]:
+            samples = []
+            for run in runs:
+                values = run["ms"][key]
+                samples.extend(zip(values["base"], values["patch"], strict=True))
+            yield prefix + key, samples
+
+    if number == 10788:
+        extra = get("extras")
+        for engine in ["chromium", "firefox", "webkit"]:
+            runs = [get(f"{engine}-{order}") for order in ("forward", "reverse")]
+            assert runs[0]["workloads"] == runs[1]["workloads"]
+            assert runs[0]["environment"]["engine"] == engine
+            assert runs[0]["environment"]["version"] == extra[engine]["version"]
+            yield from paired(runs, f"{engine}-")
+            yield from paired([extra[engine]], f"{engine}-")
+    elif number in {11074, 819}:
+        orders = ["forward", "reverse", "repeat-reverse", "repeat-forward"]
+        for version in (["py311", "py314"] if number == 819 else [""]):
+            folder = version + "/" if version else ""
+            runs = [get(folder + order) for order in orders]
+            if version:
+                assert runs[0]["environment"]["python"].startswith(
+                    "3." + version[3:] + "."
+                )
+            yield from paired(runs, version + "-" if version else "")
+    elif number == 4574:
         for version in ["314", "311"]:
             rows = get("results-" + version)["samples_ns_per_pass"]
             for i, font in enumerate(FONT):
@@ -86,12 +117,7 @@ def series(item):
     elif number in {1552, 1584}:
         runs = [get("forward"), get("reverse")]
         assert runs[0]["first"] != runs[1]["first"]
-        for key in runs[0]["ms"]:
-            samples = []
-            for run in runs:
-                values = run["ms"][key]
-                samples.extend(zip(values["base"], values["patch"], strict=True))
-            yield key, samples
+        yield from paired(runs)
     else:
         raise ValueError(item["pr"])
 

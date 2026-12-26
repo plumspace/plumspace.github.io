@@ -4,6 +4,15 @@
 <id>https://plumspace.github.io/ko/</id><updated>2026-12-26T00:00:00+09:00</updated>
 <link href="https://plumspace.github.io/ko/"/><link rel="self" href="https://plumspace.github.io/ko/feed.xml"/>
 <author><name>Plum</name><uri>https://github.com/plumspace</uri></author>
+<entry><title>Leaflet · 화면 안에 있는 선도 잘라야 할까?</title><id>https://plumspace.github.io/ko/notes/leaflet-clipping/</id>
+<link href="https://plumspace.github.io/ko/notes/leaflet-clipping/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>지도를 16픽셀 옮겨도 예제 경로의 점 52,778개가 모두 그리기 영역 안에 남았습니다. 그런데도 Leaflet은 선분을 하나씩 보며 경계에 걸치는지 확인했습니다.</summary></entry>
+<entry><title>pyparsing · 따옴표 안을 꼭 두 번 읽어야 할까?</title><id>https://plumspace.github.io/ko/notes/pyparsing-strings/</id>
+<link href="https://plumspace.github.io/ko/notes/pyparsing-strings/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>따옴표로 감싼 문장 64개를 열 번 읽는 동안 문자 변환 코드가 47,320번 실행됐습니다. 대부분은 들어온 글자를 그대로 돌려줬습니다.</summary></entry>
+<entry><title>Pillow · 색 번호를 바꾸는데 왜 흑백 변환을 할까?</title><id>https://plumspace.github.io/ko/notes/pillow-palette/</id>
+<link href="https://plumspace.github.io/ko/notes/pillow-palette/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>chi.gif의 첫 장에 쓰인 색은 30개입니다. Pillow는 색상표를 줄이는 과정에서 픽셀 76,800개를 복사하고 복사본을 회색조로 바꿨습니다.</summary></entry>
 <entry><title>ezdxf · 같은 형식을 5,650번 읽어야 할까?</title><id>https://plumspace.github.io/ko/notes/ezdxf-format/</id>
 <link href="https://plumspace.github.io/ko/notes/ezdxf-format/"/><updated>2026-12-26T00:00:00+09:00</updated>
 <summary>지도에 그려진 선 59개를 다시 만들었습니다. 좌표는 점마다 달랐지만, 좌표를 읽는 규칙은 한 선 안에서 같았습니다.</summary></entry>

@@ -4,6 +4,102 @@ from __future__ import annotations
 
 # The launch feature stays fixed when new studies are added.
 STUDIES = {
+    10788: {
+        "slug": "leaflet-clipping",
+        "name": "Leaflet",
+        "state": "open",
+        "case": "chromium-svg_fit",
+        "runtime": "Leaflet 2.0.0-beta.6 · Chromium 161 / Firefox 162 / WebKit 27.2",
+        "title": (
+            "Why clip a line that already fits?",
+            "화면 안에 있는 선도 잘라야 할까?",
+        ),
+        "intro": (
+            "I moved the map 16 pixels. All 52,778 points on Leaflet’s example route stayed inside the drawing area. The renderer still checked every segment for clipping.",
+            "지도를 16픽셀 옮겨도 예제 경로의 점 52,778개가 모두 그리기 영역 안에 남았습니다. 그런데도 Leaflet은 선분을 하나씩 보며 경계에 걸치는지 확인했습니다.",
+        ),
+        "story": (
+            "Leaflet already knows the smallest rectangle that contains the projected route. When that rectangle fits, so does every segment. I reused the points and put the lines with at least two points in a separate list. Simplifying that list leaves the original vertices available for the next move. Over 20 pans, the number of segment checks fell from 1,055,540 to zero.",
+            "Leaflet은 경로 전체를 감싸는 가장 작은 사각형을 이미 계산해 둡니다. 사각형이 통째로 들어오면 선분도 모두 들어옵니다. 이때는 점이 두 개 이상인 선만 별도 목록에 담았습니다. 목록에서 선을 단순화해도 다음 이동에 쓸 원본 좌표는 그대로입니다. 지도를 20번 옮기는 동안 선분 검사 횟수가 1,055,540회에서 0회로 줄었습니다.",
+        ),
+        "limit": (
+            "Zoom in one level and the route crosses the edge. Both versions then made all 1,055,540 checks. Short lines showed little benefit. With 512 separate two-point layers in WebKit, the median rose by 0.036 ms, less than the 0.125 ms median absolute deviation.",
+            "한 단계 확대해 경로가 경계에 걸리면 두 버전 모두 1,055,540회를 검사했습니다. 짧은 선에서는 효과가 작았습니다. WebKit에서 두 점짜리 선 512개를 따로 그리면 중앙값이 0.036ms 늘었습니다. 양쪽 모두 중앙 절대 편차가 0.125ms라 이 차이보다 컸습니다.",
+        ),
+        "method": (
+            "I measured synchronous pan calls on a 960 × 640 map without tile requests or animation. On the fully visible route, all 216 pairs across three browsers and two renderers took less time. I compared 4,500 geometry cases per browser and 48 screen captures. The timings exclude the browser’s later painting work.",
+            "지도 타일 요청과 애니메이션을 끄고 960 × 640 지도에서 이동 함수가 끝날 때까지 쟀습니다. 경로 전체가 보이는 조건에서는 브라우저 세 종류와 SVG·Canvas를 조합한 216쌍 모두 시간이 줄었습니다. 브라우저마다 좌표 비교 4,500건과 총 48장의 화면도 대조했습니다. 함수가 끝난 뒤 브라우저가 그리는 시간은 제외했습니다.",
+        ),
+        "related": (
+            "https://github.com/Leaflet/Leaflet/blob/462326d476a68b498a706c3567e362d3d96766d0/debug/vector/vector.html",
+            "Leaflet’s route example · data © OpenStreetMap contributors",
+            "Leaflet 경로 예제 · 지도 자료 © OpenStreetMap 기여자",
+        ),
+    },
+    819: {
+        "slug": "pyparsing-strings",
+        "name": "pyparsing",
+        "state": "open",
+        "case": "py311-list",
+        "runtime": "CPython 3.11.9 / 3.14.6 · pyparsing 3.3.5a1",
+        "title": (
+            "Does plain text need a second pass?",
+            "따옴표 안을 꼭 두 번 읽어야 할까?",
+        ),
+        "intro": (
+            "Parsing a list of 64 quoted lines ten times took 47,320 trips through the character decoder. Most of those characters came out exactly as they went in.",
+            "따옴표로 감싼 문장 64개를 열 번 읽는 동안 문자 변환 코드가 47,320번 실행됐습니다. 대부분은 들어온 글자를 그대로 돌려줬습니다.",
+        ),
+        "story": (
+            "The first pass already finds both ends of the string. I return the text between them if it contains no escape markers. Even when a caller chooses a custom escape character, a backslash can still start a number. The check also accounts for doubled quotes and custom whitespace mappings.",
+            "첫 번째 검사에서 이미 따옴표의 시작과 끝을 알아냅니다. 그 사이에 변환할 표시가 없으면 잘라낸 문자열을 바로 돌려주도록 했습니다. 사용자가 이스케이프 문자를 바꿔도 역슬래시로 시작하는 숫자 표기는 여전히 유효합니다. 따옴표를 두 번 쓴 경우와 별도로 지정한 공백 표기도 확인합니다.",
+        ),
+        "limit": (
+            "A long plain literal cut parsing time for a complete SELECT statement by 31.9% on Python 3.11 and 39.2% on 3.14. A short query showed no consistent gain. With backslashes in a multiline field, the decoder still ran and the median rose by 3.6% and 3.4% respectively.",
+            "긴 일반 문자열을 넣은 SELECT 문 전체를 읽는 시간은 Python 3.11에서 31.9%, 3.14에서 39.2% 줄었습니다. 짧은 쿼리는 결과가 일정하지 않았습니다. 여러 줄에 걸친 본문에 역슬래시가 있으면 기존 변환도 거쳐야 해서 중앙값이 각각 3.6%, 3.4% 늘었습니다.",
+        ),
+        "method": (
+            "I used 64 lines from the project’s change log and its example SQL parser. Each workload has 80 paired measurements per interpreter, collected in four runs with alternating order. For 58,368 inputs per interpreter, values, positions and errors matched the original.",
+            "프로젝트 변경 기록에서 뽑은 문장 64개와 저장소의 SQL 예제 파서를 썼습니다. 각 조건에서 실행 순서를 바꿔 가며 네 차례에 걸쳐 버전별로 80쌍씩 측정했습니다. 버전마다 입력 58,368건의 반환값과 위치, 오류를 비교해 원본과 같음을 확인했습니다.",
+        ),
+        "related": (
+            "https://github.com/pyparsing/pyparsing/blob/0c614e2d8a1d0d15e7b88b577dc71d0280210b0e/examples/select_parser.py",
+            "The example SELECT parser",
+            "실험에 쓴 SELECT 파서",
+        ),
+    },
+    11074: {
+        "slug": "pillow-palette",
+        "name": "Pillow",
+        "state": "open",
+        "case": "chi_gif",
+        "runtime": "CPython 3.11.9 · Pillow 13.1.0.dev0",
+        "title": (
+            "Why turn a GIF gray to change its palette?",
+            "색 번호를 바꾸는데 왜 흑백 변환을 할까?",
+        ),
+        "intro": (
+            "The first frame of chi.gif uses 30 colors. To shrink its palette, Pillow copied all 76,800 pixels and converted the copy to grayscale.",
+            "chi.gif의 첫 장에 쓰인 색은 30개입니다. Pillow는 색상표를 줄이는 과정에서 픽셀 76,800개를 복사하고 복사본을 회색조로 바꿨습니다.",
+        ),
+        "story": (
+            "Every pixel stores an index into the palette. Pillow had already computed the new number for every possible index. I passed that table directly to its pixel lookup operation. A first attempt went through a wrapper that rounded 256 integers. It slowed down a one-pixel image, so I used the existing core operation.",
+            "픽셀에는 색상표에서 몇 번째 색을 쓸지가 들어 있습니다. Pillow가 새 번호 256개를 이미 계산해 둔 덕분에 이 표로 각 픽셀의 번호를 바로 바꿀 수 있었습니다. 처음 쓴 함수는 정수 256개를 다시 반올림해 한 픽셀짜리 그림에서 더 느렸습니다. 그래서 내부의 표 조회 함수를 직접 호출했습니다.",
+        ),
+        "limit": (
+            "Remapping the indices alone took 72.7% less time. Saving the first frame with optimization enabled saved 21.7%. Reading and rewriting all 31 frames ranged from 6.7% faster to 2.8% slower. Disabling palette optimization bypasses the change.",
+            "색 번호를 바꾸는 작업만 재면 시간이 72.7% 줄었고, 첫 장을 최적화해 저장하는 전체 과정은 21.7% 줄었습니다. 31장을 전부 읽고 다시 쓰면 실행에 따라 6.7% 줄거나 2.8% 늘었습니다. 색상표 최적화를 끄면 이 코드를 거치지 않습니다.",
+        ),
+        "method": (
+            "I alternated two native builds across 66 pairs per workload. All 66 first-frame saves were faster. I compared 5,376 combinations of image mode, size, palette, transparency and index order, plus four GIF round trips. A Windows metafile test failed with the same difference on both builds.",
+            "두 버전을 각각 빌드하고 실행 순서를 번갈아 조건별로 66쌍씩 쟀습니다. 첫 장을 저장하는 시간은 66쌍 모두 줄었습니다. 이미지 모드·크기·색상표·투명도·번호 순서의 조합 5,376건과 GIF 저장 후 다시 읽기 4건을 비교했습니다. 윈도우 메타파일 테스트 하나는 두 버전에서 같은 차이로 실패했습니다.",
+        ),
+        "related": (
+            "https://github.com/python-pillow/Pillow/blob/bdb90fd209a0e2cbbb82f55c7d2edcd22a68ccdc/src/PIL/GifImagePlugin.py#L525-L582",
+            "Where the GIF writer prepares the palette",
+            "GIF 저장 전에 색상표를 준비하는 코드",
+        ),
+    },
     1584: {
         "slug": "ezdxf-format",
         "name": "ezdxf",

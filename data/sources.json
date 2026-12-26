@@ -1,6 +1,24 @@
 [
   {
     "date": "2026-12-26",
+    "project": "Leaflet/Leaflet",
+    "pr": "https://github.com/Leaflet/Leaflet/pull/10788",
+    "evidence": "https://github.com/plumspace/Leaflet/tree/5a58e195c3f46f4bee2b28ea383d4b7b669e35f1/benchmarks/visible-polylines"
+  },
+  {
+    "date": "2026-12-26",
+    "project": "pyparsing/pyparsing",
+    "pr": "https://github.com/pyparsing/pyparsing/pull/819",
+    "evidence": "https://github.com/plumspace/pyparsing/tree/3419bdf4bc9acb192ba598b9631de7b858ca9664/benchmarks/quoted-strings"
+  },
+  {
+    "date": "2026-12-26",
+    "project": "python-pillow/Pillow",
+    "pr": "https://github.com/python-pillow/Pillow/pull/11074",
+    "evidence": "https://github.com/plumspace/Pillow/tree/ff44fef51ab3ae9d1fd138371b759eccb2569a54/benchmarks/palette-remap"
+  },
+  {
+    "date": "2026-12-26",
     "project": "mozman/ezdxf",
     "pr": "https://github.com/mozman/ezdxf/pull/1584",
     "evidence": "https://github.com/plumspace/ezdxf/tree/5f4e37fca088b275d69482efbc4b23c6262e1027/benchmarks/lwpolyline-format"

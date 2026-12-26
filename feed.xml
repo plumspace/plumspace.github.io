@@ -4,6 +4,15 @@
 <id>https://plumspace.github.io/</id><updated>2026-12-26T00:00:00+09:00</updated>
 <link href="https://plumspace.github.io/"/><link rel="self" href="https://plumspace.github.io/feed.xml"/>
 <author><name>Plum</name><uri>https://github.com/plumspace</uri></author>
+<entry><title>Leaflet · Why clip a line that already fits?</title><id>https://plumspace.github.io/notes/leaflet-clipping/</id>
+<link href="https://plumspace.github.io/notes/leaflet-clipping/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>I moved the map 16 pixels. All 52,778 points on Leaflet’s example route stayed inside the drawing area. The renderer still checked every segment for clipping.</summary></entry>
+<entry><title>pyparsing · Does plain text need a second pass?</title><id>https://plumspace.github.io/notes/pyparsing-strings/</id>
+<link href="https://plumspace.github.io/notes/pyparsing-strings/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>Parsing a list of 64 quoted lines ten times took 47,320 trips through the character decoder. Most of those characters came out exactly as they went in.</summary></entry>
+<entry><title>Pillow · Why turn a GIF gray to change its palette?</title><id>https://plumspace.github.io/notes/pillow-palette/</id>
+<link href="https://plumspace.github.io/notes/pillow-palette/"/><updated>2026-12-26T00:00:00+09:00</updated>
+<summary>The first frame of chi.gif uses 30 colors. To shrink its palette, Pillow copied all 76,800 pixels and converted the copy to grayscale.</summary></entry>
 <entry><title>ezdxf · Why read the same format 5,650 times?</title><id>https://plumspace.github.io/notes/ezdxf-format/</id>
 <link href="https://plumspace.github.io/notes/ezdxf-format/"/><updated>2026-12-26T00:00:00+09:00</updated>
 <summary>I rebuilt a map from 59 polylines. Every vertex needed coordinates, but only each line needed a format check.</summary></entry>

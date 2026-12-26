@@ -86,6 +86,9 @@ test('every published workload round-trips, headline cases match the reports', (
   let count = 0,
     total = 0;
   const facts = {
+    10788: ['chromium-svg_fit', 0.73, 0.17],
+    819: ['py311-list', 1.36, 0.58],
+    11074: ['chi_gif', 0.36, 0.28],
     1584: ['rebuild', 7.93, 4.45],
     1552: ['geo', 31.16, 9.94],
     3242: ['routes-normal-route1km', 11.54, 5.79],
@@ -120,6 +123,6 @@ test('every published workload round-trips, headline cases match the reports', (
     }
     assert.ok(cases.has(facts[id][0]));
   }
-  assert.equal(count, 96);
-  assert.equal(total, 1364);
+  assert.equal(count, 170);
+  assert.equal(total, 5560);
 });

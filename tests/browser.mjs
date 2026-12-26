@@ -79,8 +79,8 @@ for (const engine of engines) {
       await page.click('button[data-kind="points"]');
       assert.match(await page.innerText('.map-caption'), /5,650/);
       const all = await page.locator('.index a').evaluateAll((nodes) => nodes.map((n) => n.href));
-      assert.equal(all.length, 6);
-      for (const [key, count] of Object.entries({ merged: 4, node: 2, python: 4, all: 6 })) {
+      assert.equal(all.length, 9);
+      for (const [key, count] of Object.entries({ merged: 4, javascript: 3, python: 6, all: 9 })) {
         await page.click('[data-filter="' + key + '"]');
         assert.equal(await page.locator('.index li:visible').count(), count);
       }
